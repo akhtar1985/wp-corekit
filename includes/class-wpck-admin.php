@@ -273,7 +273,7 @@ final class WPCK_Admin {
          *
          * Each module carries title, description, group and icon, plus the two
          * practical facts shown on the card: what it touches and how to undo it. A
-n         * risk entry adds a warning above those facts for modules that can lock
+         * risk entry adds a warning above those facts for modules that can lock
          * someone out or break output.
          *
          * @return array<string, array<string, mixed>>
@@ -526,7 +526,7 @@ n         * risk entry adds a warning above those facts for modules that can loc
                                 'title'    => __( 'Maintenance and coming-soon mode', 'wp-corekit' ),
                                 'desc'     => __( 'Shows a "down for maintenance" or "coming soon" page with a 503 status and a Retry-After header to everyone who is not allowed through. Nothing is enqueued: the page is plain markup. The sign-in screen, wp-admin, REST, admin-ajax, cron, XML-RPC and the customizer keep working.', 'wp-corekit' ),
                                 'affects'  => __( 'Every front-end page except a 404, robots.txt and an embed request, and the status code sent with it.', 'wp-corekit' ),
-                                'recovery' => __( 'Turn it off, or add define( \\"WPCK_DISABLE_MAINTENANCE\\", true ); to wp-config.php, and the site is public again on the next request. Administrators always pass through.', 'wp-corekit' ),
+                                'recovery' => __( 'Turn it off, or add define( \"WPCK_DISABLE_MAINTENANCE\", true ); to wp-config.php, and the site is public again on the next request. Administrators always pass through.', 'wp-corekit' ),
                                 'risk'     => array(
                                         'level' => 'danger',
                                         'text'  => __( 'While this is on, visitors and search engines see the maintenance page instead of the site. A signed-in user in one of the roles above gets through, and so does any administrator.', 'wp-corekit' ),
