@@ -233,6 +233,7 @@ final class WPCK_Content_Manager {
 					'orderby'                => 'post__in',
 					'no_found_rows'          => true,
 					'update_post_term_cache' => false,
+					'ignore_sticky_posts'    => true,
 				)
 			);
 		}
