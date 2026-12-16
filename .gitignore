@@ -1,0 +1,11 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.sublime-*
+.idea/
+.vscode/
+*.swp
+
+# Local dev artefacts
+node_modules/
+*.log
