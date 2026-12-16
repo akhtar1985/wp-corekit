@@ -430,11 +430,11 @@ final class WPCK_Module_List_Presets {
 	 * Prints the bar above the list table.
 	 *
 	 * Runs in the admin footer, the place this plugin already uses for a
-		 * control that has to work on a screen whose markup it cannot change. The
-		 * bar is built from escaped parts only and placed before the list table.
-		 *
-		 * @return void
-		 */
+	 * control that has to work on a screen whose markup it cannot change. The
+	 * bar is built from escaped parts only and placed before the list table.
+	 *
+	 * @return void
+	 */
 	public static function print_bar() {
 		$type = self::current_type();
 		if ( '' === $type || ! WPCK_List_Presets::may_use( get_current_user_id() ) ) {
