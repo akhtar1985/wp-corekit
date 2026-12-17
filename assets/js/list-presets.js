@@ -116,7 +116,7 @@
 			var picked = [];
 			Array.prototype.forEach.call(boxes, function (box) {
 				if (box.checked) {
-						picked.push(box.value);
+					picked.push(box.value);
 				}
 			});
 			return picked.join(',');
@@ -146,7 +146,7 @@
 		Array.prototype.forEach.call(cells, function (cell) {
 			var id = columnOf(cell);
 			if (!id) {
-			return;
+				return;
 			}
 			var on = wanted.indexOf(id) !== -1;
 			cell.style.display = on ? '' : 'none';

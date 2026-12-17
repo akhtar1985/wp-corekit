@@ -1,6 +1,13 @@
 ( function () {
 	'use strict';
 
+	var node  = null;
+	var panel = null;
+	var list  = null;
+	var count = null;
+	var busy  = false;
+	var timer = null;
+
 	function uniqueNotices() {
 		var scope = document.getElementById( 'wpbody-content' ) || document.body;
 		var found = scope.querySelectorAll( '.notice, .updated, .error, .update-nag' );
@@ -8,13 +15,13 @@
 		Array.prototype.forEach.call( found, function ( item ) {
 			if ( ! item || ! item.parentNode ) {
 				return;
-				}
+			}
 			if ( item.closest( '.wpck-notice-drawer-panel' ) || item.classList.contains( 'wpck-order-status' ) ) {
 				return;
-				}
+			}
 			if ( out.indexOf( item ) === -1 ) {
-					out.push( item );
-				}
+				out.push( item );
+			}
 		} );
 		return out;
 	}
@@ -31,7 +38,7 @@
 		if ( open ) {
 			var close = panel.querySelector( '.wpck-notice-drawer-close' );
 			if ( close ) {
-					close.focus();
+				close.focus();
 			}
 		}
 	}
@@ -143,7 +150,7 @@
 				return;
 			}
 			if ( ! panel.contains( event.target ) && ! link.contains( event.target ) ) {
-					setOpen( false );
+				setOpen( false );
 			}
 		} );
 

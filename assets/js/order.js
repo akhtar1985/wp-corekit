@@ -91,7 +91,7 @@
 				busy = false;
 				root.classList.remove( 'is-saving' );
 				if ( pending ) {
-						pending = false;
+					pending = false;
 					save();
 				}
 			} );
