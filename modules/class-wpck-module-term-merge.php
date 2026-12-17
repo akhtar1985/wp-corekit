@@ -343,7 +343,7 @@ final class WPCK_Module_Term_Merge {
 					'wp-corekit'
 				),
 				$source_term->name,
-					$count,
+				$count,
 				$target_term->name
 			)
 		) . '</p>';
@@ -394,8 +394,8 @@ final class WPCK_Module_Term_Merge {
 				'<div class="notice notice-error is-dismissible"><p>%s</p></div>',
 				esc_html(
 					sprintf(
-					/* translators: %d: number of items that could not be moved. */
-					_n( '%d item could not be moved and keeps its old category.', '%d items could not be moved and keep their old category.', $failed, 'wp-corekit' ),
+						/* translators: %d: number of items that could not be moved. */
+						_n( '%d item could not be moved and keeps its old category.', '%d items could not be moved and keep their old category.', $failed, 'wp-corekit' ),
 						$failed
 					)
 				)
