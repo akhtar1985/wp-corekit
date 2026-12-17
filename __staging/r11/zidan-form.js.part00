@@ -455,7 +455,7 @@ var ZidanFormBundle = (() => {
   }
   function warnInvalid(kind, value, allowed) {
     if (typeof console === "undefined" || !console.warn) return;
-    console.warn("ZidanForm: unknown " + kind + '"' + String(value) + '". Use: ' + allowed.join(", ") + ".");
+    console.warn("ZidanForm: unknown " + kind + ' "' + String(value) + '". Use: ' + allowed.join(", ") + ".");
   }
   function parseRangeTicks(value) {
     if (Array.isArray(value)) return value.slice();
