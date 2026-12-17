@@ -1,0 +1,1473 @@
+/*
+ * WP CoreKit — Modern Admin Shell (3.6.1 — dark theme fix)
+ *
+ * A standalone SaaS-style interface rendered inside an isolated root
+ * container. This file ships a SCOPED CSS RESET that overrides default
+ * wp-admin styles inside .wpck-admin-shell, so core WordPress CSS cannot
+ * break spacing, borders or typography — including when the user's
+ * wp-admin color scheme is dark.
+ *
+ * The shell is dark-themed by default: dark surfaces, light text, vibrant
+ * accents. This reads as native on a dark wp-admin scheme and as a
+ * deliberate design choice on a light one.
+ *
+ * Banned markup is not used anywhere: no <table class="form-table">,
+ * no do_settings_sections(), no .postbox, no .nav-tab-wrapper.
+ */
+
+/* ========================================================================
+   1. SCOPED RESET + DARK THEME TOKENS
+   ======================================================================== */
+
+.wpck-admin-shell {
+        /* Dark theme palette — Catppuccin-inspired, proven contrast. */
+        --wpck-surface: #1e1e2e;
+        --wpck-surface-2: #181825;
+        --wpck-alt: #181825;
+        --wpck-alt-2: #11111b;
+        --wpck-border: #313244;
+        --wpck-border-strong: #45475a;
+        --wpck-text: #cdd6f4;
+        --wpck-text-bright: #ffffff;
+        --wpck-muted: #a6adc8;
+        --wpck-accent: #93b4e0;
+        --wpck-accent-hover: #a8c3ea;
+        --wpck-accent-soft: rgba(147, 180, 224, 0.12);
+        --wpck-accent-press: #b8cdef;
+        --wpck-ok: #a3d9b1;
+        --wpck-ok-soft: rgba(163, 217, 177, 0.12);
+        --wpck-warn: #e8a0a8;
+        --wpck-warn-soft: rgba(232, 160, 168, 0.1);
+        --wpck-radius: 12px;
+        --wpck-radius-sm: 8px;
+        --wpck-radius-pill: 999px;
+        --wpck-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --wpck-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.2);
+        --wpck-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+        --wpck-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+        --wpck-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        --wpck-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        --wpck-gap: 20px;
+        --wpck-header-h: 56px;
+
+        /* Force the shell to be a dark surface — overrides any wp-admin scheme. */
+        color-scheme: dark;
+        box-sizing: border-box;
+        font-family: var(--wpck-font);
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--wpck-text);
+        background: var(--wpck-alt);
+        /* The shell paints its own background so wp-admin's .wrap background
+           cannot show through. */
+        position: relative;
+        z-index: 1;
+}
+
+.wpck-admin-shell *,
+.wpck-admin-shell *::before,
+.wpck-admin-shell *::after {
+        box-sizing: border-box;
+}
+
+/* Kill wp-admin's input/select/textarea defaults inside the shell. */
+.wpck-admin-shell input,
+.wpck-admin-shell select,
+.wpck-admin-shell textarea,
+.wpck-admin-shell button {
+        font-family: inherit;
+        font-size: inherit;
+        line-height: inherit;
+        color: var(--wpck-text);
+        margin: 0;
+        background: var(--wpck-surface);
+        border-color: var(--wpck-border-strong);
+}
+
+.wpck-admin-shell input[type="text"],
+.wpck-admin-shell input[type="search"],
+.wpck-admin-shell input[type="number"],
+.wpck-admin-shell input[type="password"],
+.wpck-admin-shell input[type="url"],
+.wpck-admin-shell input[type="email"],
+.wpck-admin-shell textarea,
+.wpck-admin-shell select {
+        border: 1px solid var(--wpck-border-strong);
+        border-radius: var(--wpck-radius-sm);
+        padding: 10px 14px;
+        background: var(--wpck-surface);
+        color: var(--wpck-text);
+        box-shadow: none;
+        height: auto;
+        min-height: 42px;
+        max-width: 100%;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wpck-admin-shell input::placeholder,
+.wpck-admin-shell textarea::placeholder {
+        color: var(--wpck-muted);
+        opacity: 0.7;
+}
+
+.wpck-admin-shell input[type="text"]:focus,
+.wpck-admin-shell input[type="search"]:focus,
+.wpck-admin-shell input[type="number"]:focus,
+.wpck-admin-shell textarea:focus,
+.wpck-admin-shell select:focus {
+        border-color: var(--wpck-accent);
+        box-shadow: 0 0 0 3px var(--wpck-accent-soft);
+        outline: none;
+        background: var(--wpck-surface);
+        color: var(--wpck-text-bright);
+}
+
+.wpck-admin-shell textarea {
+        font-family: var(--wpck-font-mono);
+        font-size: 13px;
+        min-height: 120px;
+        resize: vertical;
+}
+
+.wpck-admin-shell [hidden] {
+        display: none !important;
+}
+
+/* ========================================================================
+   2. STICKY HEADER BAR
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-shell-header {
+        position: sticky;
+        top: var(--wpck-header-h, 40px);
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 10px 24px;
+        background: var(--wpck-surface);
+        border-bottom: 1px solid var(--wpck-border);
+        box-shadow: var(--wpck-shadow-sm);
+}
+
+.wpck-admin-shell .wpck-shell-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+}
+
+.wpck-admin-shell .wpck-shell-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: var(--wpck-radius-sm);
+        background: var(--wpck-accent-soft);
+        color: var(--wpck-accent);
+        font-size: 20px;
+        border: 1px solid var(--wpck-border);
+}
+
+.wpck-admin-shell .wpck-shell-brand h1 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--wpck-text-bright);
+}
+
+.wpck-admin-shell .wpck-version-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 10px;
+        border-radius: var(--wpck-radius-pill);
+        background: var(--wpck-alt-2);
+        color: var(--wpck-muted);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        border: 1px solid var(--wpck-border);
+}
+
+/* --- Nav pills --- */
+
+.wpck-admin-shell .wpck-shell-nav {
+        display: flex;
+        gap: 4px;
+        margin-left: auto;
+}
+
+.wpck-admin-shell .wpck-nav-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 8px 16px;
+        border-radius: var(--wpck-radius-pill);
+        color: var(--wpck-muted);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.wpck-admin-shell .wpck-nav-pill:hover {
+        background: var(--wpck-alt-2);
+        color: var(--wpck-text-bright);
+}
+
+.wpck-admin-shell .wpck-nav-pill.is-active {
+        background: var(--wpck-accent-soft);
+        color: var(--wpck-accent);
+}
+
+/* --- Save CTA — high contrast on dark --- */
+
+.wpck-admin-shell .wpck-shell-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+}
+
+.wpck-admin-shell .wpck-save-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 22px;
+        border: 1px solid var(--wpck-accent);
+        border-radius: var(--wpck-radius-sm);
+        background: var(--wpck-accent);
+        color: var(--wpck-alt-2);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.wpck-admin-shell .wpck-save-cta:hover:not(:disabled) {
+        background: var(--wpck-accent-hover);
+        border-color: var(--wpck-accent-hover);
+}
+
+.wpck-admin-shell .wpck-save-cta:active:not(:disabled) {
+        transform: translateY(1px);
+}
+
+.wpck-admin-shell .wpck-save-cta:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+}
+
+.wpck-admin-shell .wpck-unsaved-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--wpck-alt-2);
+        opacity: 0.3;
+        transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.wpck-admin-shell .wpck-save-cta.is-dirty .wpck-unsaved-dot {
+        background: #f9e2af;
+        opacity: 1;
+        box-shadow: 0 0 0 3px rgba(249, 226, 175, 0.3);
+}
+
+/* ========================================================================
+   3. TAB PANELS
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-shell-main {
+        padding: 24px;
+        max-width: 1280px;
+        margin: 0 auto;
+}
+
+.wpck-admin-shell .wpck-tab-panel {
+        display: none;
+        animation: wpck-fade-in 0.2s ease-out;
+}
+
+.wpck-admin-shell .wpck-tab-panel.is-active {
+        display: block;
+}
+
+@keyframes wpck-fade-in {
+        from { opacity: 0; transform: translateY(4px); }
+        to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+        .wpck-admin-shell .wpck-tab-panel { animation: none; }
+}
+
+/* ========================================================================
+   4. CARD GRID
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        gap: var(--wpck-gap);
+}
+
+.wpck-admin-shell .wpck-card {
+        background: var(--wpck-surface);
+        border: 1px solid var(--wpck-border);
+        border-radius: var(--wpck-radius);
+        box-shadow: var(--wpck-shadow-sm);
+        padding: 20px;
+        transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.wpck-admin-shell .wpck-card:hover {
+        border-color: var(--wpck-border-strong);
+        box-shadow: var(--wpck-shadow-md);
+}
+
+.wpck-admin-shell .wpck-card-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--wpck-border);
+}
+
+.wpck-admin-shell .wpck-card-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--wpck-radius-sm);
+        background: var(--wpck-alt-2);
+        color: var(--wpck-accent);
+        font-size: 22px;
+        flex-shrink: 0;
+}
+
+.wpck-admin-shell .wpck-card-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--wpck-text-bright);
+}
+
+.wpck-admin-shell .wpck-card-desc {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: var(--wpck-muted);
+        line-height: 1.5;
+}
+
+/* ========================================================================
+   5. MODULE ROW CARDS — with visible header strip
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+}
+
+.wpck-admin-shell .wpck-module-card {
+        background: var(--wpck-surface);
+        border: 1px solid var(--wpck-border);
+        border-radius: var(--wpck-radius);
+        box-shadow: var(--wpck-shadow-xs);
+        overflow: hidden;
+        transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.wpck-admin-shell .wpck-module-card:hover {
+        border-color: var(--wpck-border-strong);
+        box-shadow: var(--wpck-shadow-sm);
+}
+
+.wpck-admin-shell .wpck-module-card.is-on {
+        border-left: 3px solid var(--wpck-accent);
+}
+
+/* The card header strip: toggle on the left, title + desc on the right.
+   Widened to 120px so the ON/OFF label never collides with the title. */
+.wpck-admin-shell .wpck-module-head {
+        display: grid;
+        grid-template-columns: 120px minmax(0, 1fr);
+        gap: 16px;
+        align-items: center;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--wpck-border);
+        background: var(--wpck-surface-2);
+}
+
+.wpck-admin-shell .wpck-module-card.is-on .wpck-module-head {
+        background: var(--wpck-accent-soft);
+}
+
+.wpck-admin-shell .wpck-module-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--wpck-text-bright);
+        line-height: 1.3;
+}
+
+.wpck-admin-shell .wpck-module-desc {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: var(--wpck-muted);
+        line-height: 1.55;
+        max-width: 72ch;
+}
+
+.wpck-admin-shell .wpck-module-body {
+        padding: 16px 20px;
+}
+
+.wpck-admin-shell .wpck-module-body .wpck-module-desc {
+        margin-top: 0;
+        margin-bottom: 12px;
+}
+
+/* ========================================================================
+   6. CUSTOM TOGGLE SWITCH (44x24px pill)
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        cursor: pointer;
+}
+
+.wpck-admin-shell .wpck-toggle-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+}
+
+.wpck-admin-shell .wpck-toggle-track {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 24px;
+        border-radius: var(--wpck-radius-pill);
+        background: var(--wpck-border-strong);
+        border: 1px solid var(--wpck-border-strong);
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+        flex-shrink: 0;
+}
+
+.wpck-admin-shell .wpck-toggle-track::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--wpck-muted);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+        transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.wpck-admin-shell .wpck-toggle-input:checked + .wpck-toggle-track {
+        background: var(--wpck-accent);
+        border-color: var(--wpck-accent);
+}
+
+.wpck-admin-shell .wpck-toggle-input:checked + .wpck-toggle-track::after {
+        background: var(--wpck-alt-2);
+        transform: translateX(20px);
+}
+
+.wpck-admin-shell .wpck-toggle-input:focus-visible + .wpck-toggle-track {
+        outline: 2px solid var(--wpck-accent);
+        outline-offset: 2px;
+}
+
+.wpck-admin-shell .wpck-toggle-state {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--wpck-muted);
+        min-width: 24px;
+}
+
+.wpck-admin-shell .wpck-module-card.is-on .wpck-toggle-state {
+        color: var(--wpck-ok);
+}
+
+/* ========================================================================
+   7. ACCORDIONS
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-accordion {
+        border: 1px solid var(--wpck-border);
+        border-radius: var(--wpck-radius-sm);
+        background: var(--wpck-surface-2);
+        overflow: hidden;
+        margin-top: 12px;
+}
+
+.wpck-admin-shell .wpck-accordion + .wpck-accordion {
+        margin-top: 8px;
+}
+
+.wpck-admin-shell .wpck-accordion summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--wpck-text);
+        cursor: pointer;
+        list-style: none;
+        transition: background-color 0.15s ease;
+}
+
+.wpck-admin-shell .wpck-accordion summary::-webkit-details-marker {
+        display: none;
+}
+
+.wpck-admin-shell .wpck-accordion summary:hover {
+        background: var(--wpck-alt-2);
+}
+
+.wpck-admin-shell .wpck-accordion summary::after {
+        content: "";
+        margin-left: auto;
+        width: 8px;
+        height: 8px;
+        border-right: 2px solid var(--wpck-muted);
+        border-bottom: 2px solid var(--wpck-muted);
+        transform: rotate(-45deg);
+        transition: transform 0.2s ease;
+}
+
+.wpck-admin-shell .wpck-accordion[open] summary::after {
+        transform: rotate(45deg);
+}
+
+.wpck-admin-shell .wpck-accordion-body {
+        padding: 12px 16px 16px;
+}
+
+/* Accordion content inside a Settings module card: the Details disclosure
+   wraps .wpck-facts-inner and .wpck-row-body directly, so both need the same
+   inset as .wpck-accordion-body or the fields touch the border. */
+.wpck-admin-shell .wpck-row-body {
+        padding: 0 16px 16px;
+}
+
+/* Nested accordions in the admin-menu item picker. */
+.wpck-admin-shell .wpck-menu-group {
+        border: 1px solid var(--wpck-border);
+        border-radius: var(--wpck-radius-sm);
+        background: var(--wpck-alt-2);
+        overflow: hidden;
+}
+
+.wpck-admin-shell .wpck-menu-group + .wpck-menu-group {
+        margin-top: 8px;
+}
+
+.wpck-admin-shell .wpck-menu-group summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--wpck-text);
+        cursor: pointer;
+        list-style: none;
+        transition: background-color 0.15s ease;
+}
+
+.wpck-admin-shell .wpck-menu-group summary::-webkit-details-marker {
+        display: none;
+}
+
+.wpck-admin-shell .wpck-menu-group summary:hover {
+        background: var(--wpck-alt);
+}
+
+.wpck-admin-shell .wpck-menu-group summary::after {
+        content: "";
+        margin-left: auto;
+        width: 7px;
+        height: 7px;
+        border-right: 2px solid var(--wpck-muted);
+        border-bottom: 2px solid var(--wpck-muted);
+        transform: rotate(-45deg);
+        transition: transform 0.2s ease;
+}
+
+.wpck-admin-shell .wpck-menu-group[open] summary::after {
+        transform: rotate(45deg);
+}
+
+.wpck-admin-shell .wpck-menu-group .wpck-chips {
+        padding: 2px 12px 12px;
+}
+
+/* ========================================================================
+   8. FIELDS
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-fields {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 12px 0 0;
+}
+
+.wpck-admin-shell .wpck-field {
+        display: grid;
+        grid-template-columns: 180px minmax(0, 1fr);
+        gap: 8px 16px;
+        align-items: center;
+}
+
+.wpck-admin-shell .wpck-field-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--wpck-text-bright);
+}
+
+.wpck-admin-shell .wpck-field-hint,
+.wpck-admin-shell .wpck-chips,
+.wpck-admin-shell .wpck-menu-picker {
+        grid-column: 2;
+}
+
+.wpck-admin-shell .wpck-field-hint {
+        margin: 0;
+        font-size: 12px;
+        color: var(--wpck-muted);
+        line-height: 1.5;
+}
+
+.wpck-admin-shell .wpck-field-error {
+        margin: 6px 0 0;
+        font-size: 12px;
+        color: var(--wpck-warn);
+}
+
+.wpck-admin-shell .wpck-field input[aria-invalid="true"] {
+        border-color: var(--wpck-warn);
+        box-shadow: 0 0 0 1px var(--wpck-warn);
+}
+
+/* ========================================================================
+   9. CHIPS
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+}
+
+.wpck-admin-shell .wpck-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 4px 14px;
+        border: 1px solid var(--wpck-border-strong);
+        border-radius: var(--wpck-radius-pill);
+        background: var(--wpck-surface);
+        color: var(--wpck-text);
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+}
+
+.wpck-admin-shell .wpck-chip:hover {
+        border-color: var(--wpck-accent);
+        color: var(--wpck-text-bright);
+}
+
+.wpck-admin-shell .wpck-chip.is-checked {
+        border-color: var(--wpck-accent);
+        background: var(--wpck-accent-soft);
+        color: var(--wpck-accent-press);
+}
+
+.wpck-admin-shell .wpck-chip.is-locked {
+        border-style: dashed;
+        background: var(--wpck-alt-2);
+        color: var(--wpck-muted);
+        cursor: not-allowed;
+        opacity: 0.6;
+}
+
+.wpck-admin-shell .wpck-chip:focus-within {
+        outline: 2px solid var(--wpck-accent);
+        outline-offset: 1px;
+}
+
+/* ========================================================================
+   10. SAVE BAR — solid opaque background, no bleed-through
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-savebar {
+        position: sticky;
+        bottom: 0;
+        z-index: 90;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 24px;
+        padding: 14px 20px;
+        background: var(--wpck-surface);
+        border: 1px solid var(--wpck-border-strong);
+        border-radius: var(--wpck-radius);
+        box-shadow: var(--wpck-shadow-lg);
+        /* Guarantee no bleed-through: */
+        backdrop-filter: none;
+}
+
+.wpck-admin-shell .wpck-savebar.is-hidden {
+        display: none;
+}
+
+.wpck-admin-shell .wpck-save-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--wpck-muted);
+}
+
+.wpck-admin-shell .wpck-save-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--wpck-muted);
+}
+
+.wpck-admin-shell .wpck-savebar.is-dirty .wpck-save-dot {
+        background: var(--wpck-accent);
+}
+
+/* ========================================================================
+   11. EXPORT / IMPORT 2-COLUMN GRID
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-export-import-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--wpck-gap);
+        align-items: start;
+}
+
+.wpck-admin-shell .wpck-ei-card {
+        background: var(--wpck-surface);
+        border: 1px solid var(--wpck-border);
+        border-radius: var(--wpck-radius);
+        box-shadow: var(--wpck-shadow-sm);
+        padding: 24px;
+}
+
+.wpck-admin-shell .wpck-ei-card h3 {
+        margin: 0 0 4px;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--wpck-text-bright);
+}
+
+.wpck-admin-shell .wpck-ei-card .wpck-ei-sub {
+        margin: 0 0 20px;
+        font-size: 13px;
+        color: var(--wpck-muted);
+}
+
+.wpck-admin-shell .wpck-ei-field {
+        margin-bottom: 16px;
+}
+
+.wpck-admin-shell .wpck-ei-field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--wpck-text-bright);
+        margin-bottom: 6px;
+}
+
+.wpck-admin-shell .wpck-ei-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+}
+
+.wpck-admin-shell .wpck-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 20px;
+        border: 1px solid var(--wpck-border-strong);
+        border-radius: var(--wpck-radius-sm);
+        background: var(--wpck-surface);
+        color: var(--wpck-text);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all 0.15s ease;
+}
+
+.wpck-admin-shell .wpck-btn:hover {
+        border-color: var(--wpck-accent);
+        color: var(--wpck-text-bright);
+        background: var(--wpck-surface-2);
+}
+
+.wpck-admin-shell .wpck-btn-primary {
+        background: var(--wpck-accent);
+        border-color: var(--wpck-accent);
+        color: var(--wpck-alt-2);
+}
+
+.wpck-admin-shell .wpck-btn-primary:hover {
+        background: var(--wpck-accent-hover);
+        border-color: var(--wpck-accent-hover);
+        color: var(--wpck-alt-2);
+}
+
+/* ========================================================================
+   12. INFO & GUIDE TAB
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        gap: var(--wpck-gap);
+}
+
+.wpck-admin-shell .wpck-info-section h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--wpck-text-bright);
+}
+
+.wpck-admin-shell .wpck-info-section p {
+        margin: 0 0 8px;
+        font-size: 13px;
+        color: var(--wpck-muted);
+        line-height: 1.6;
+}
+
+.wpck-admin-shell code {
+        font-family: var(--wpck-font-mono);
+        font-size: 12px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: var(--wpck-alt-2);
+        color: var(--wpck-accent);
+        border: 1px solid var(--wpck-border);
+}
+
+/* ========================================================================
+   13. SEARCH + EMPTY STATE
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+}
+
+.wpck-admin-shell .wpck-search-wrap {
+        position: relative;
+        flex: 1;
+        max-width: 400px;
+}
+
+.wpck-admin-shell .wpck-search-wrap .dashicons {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--wpck-muted);
+        font-size: 18px;
+        pointer-events: none;
+        z-index: 1;
+}
+
+/* Force left padding so the icon never overlaps the text. */
+.wpck-admin-shell .wpck-search {
+        width: 100%;
+        padding-left: 40px !important;
+        background: var(--wpck-surface) !important;
+        color: var(--wpck-text) !important;
+        border: 1px solid var(--wpck-border-strong) !important;
+}
+
+.wpck-admin-shell .wpck-search::placeholder {
+        color: var(--wpck-muted);
+}
+
+.wpck-admin-shell .wpck-search-status {
+        font-size: 12px;
+        color: var(--wpck-muted);
+}
+
+.wpck-admin-shell .wpck-empty {
+        padding: 16px 20px;
+        border: 1px solid var(--wpck-border);
+        border-left: 4px solid var(--wpck-accent);
+        border-radius: var(--wpck-radius-sm);
+        background: var(--wpck-surface);
+        color: var(--wpck-text);
+        font-size: 13px;
+}
+
+/* ========================================================================
+   13b. FILTER BAR (All / Active / Inactive) + STATUS DOT
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-filter-bar {
+        display: flex;
+        gap: 4px;
+        flex-shrink: 0;
+}
+
+.wpck-admin-shell .wpck-filter-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border: 1px solid var(--wpck-border);
+        border-radius: var(--wpck-radius-pill);
+        background: var(--wpck-surface);
+        color: var(--wpck-muted);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+}
+
+.wpck-admin-shell .wpck-filter-pill:hover {
+        border-color: var(--wpck-border-strong);
+        color: var(--wpck-text-bright);
+        background: var(--wpck-surface-2);
+}
+
+.wpck-admin-shell .wpck-filter-pill.is-active {
+        border-color: var(--wpck-accent);
+        background: var(--wpck-accent-soft);
+        color: var(--wpck-accent);
+}
+
+.wpck-admin-shell .wpck-filter-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 9px;
+        background: var(--wpck-alt-2);
+        color: var(--wpck-muted);
+        font-size: 11px;
+        font-weight: 700;
+}
+
+.wpck-admin-shell .wpck-filter-pill.is-active .wpck-filter-count {
+        background: var(--wpck-accent);
+        color: var(--wpck-alt-2);
+}
+
+/* Status dot on each module card title — green when on, muted when off. */
+.wpck-admin-shell .wpck-status-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--wpck-muted);
+        margin-right: 8px;
+        vertical-align: middle;
+        transition: background-color 0.15s ease;
+        flex-shrink: 0;
+}
+
+.wpck-admin-shell .wpck-status-dot.is-on {
+        background: var(--wpck-ok);
+        box-shadow: 0 0 0 2px rgba(166, 227, 161, 0.2);
+}
+
+/* The toolbar now wraps filter bar + search + status. */
+.wpck-admin-shell .wpck-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+}
+
+.wpck-admin-shell .wpck-toolbar .wpck-filter-bar {
+        order: 1;
+}
+
+.wpck-admin-shell .wpck-toolbar .wpck-search-wrap {
+        order: 2;
+        flex: 1 1 280px;
+        max-width: 400px;
+}
+
+.wpck-admin-shell .wpck-toolbar .wpck-search-status {
+        order: 3;
+        flex: 1 1 auto;
+        min-width: 120px;
+        text-align: right;
+}
+
+@media screen and (max-width: 782px) {
+        .wpck-admin-shell .wpck-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+        }
+
+        .wpck-admin-shell .wpck-toolbar .wpck-filter-bar {
+                overflow-x: auto;
+        }
+
+        .wpck-admin-shell .wpck-toolbar .wpck-search-wrap {
+                max-width: none;
+        }
+
+        .wpck-admin-shell .wpck-toolbar .wpck-search-status {
+                text-align: left;
+        }
+}
+
+/* ========================================================================
+   14. GROUP HEADERS
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-group {
+        margin-bottom: 28px;
+        scroll-margin-top: 120px;
+}
+
+.wpck-admin-shell .wpck-group-head {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 12px;
+}
+
+.wpck-admin-shell .wpck-group-head h2 {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--wpck-muted);
+}
+
+.wpck-admin-shell .wpck-group-count {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--wpck-muted);
+        padding: 1px 8px;
+        border-radius: var(--wpck-radius-pill);
+        background: var(--wpck-alt-2);
+        border: 1px solid var(--wpck-border);
+}
+
+/* ========================================================================
+   15. RISK WARNING
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-risk {
+        margin: 12px 0 0;
+        padding: 12px 14px;
+        border-left: 4px solid var(--wpck-warn);
+        border-radius: 0 var(--wpck-radius-sm) var(--wpck-radius-sm) 0;
+        background: rgba(243, 139, 168, 0.1);
+}
+
+.wpck-admin-shell .wpck-risk-caution {
+        border-left-color: #f9e2af;
+        background: rgba(249, 226, 175, 0.1);
+}
+
+.wpck-admin-shell .wpck-risk-text {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.55;
+        color: var(--wpck-text);
+}
+
+.wpck-admin-shell .wpck-risk-label {
+        color: var(--wpck-warn);
+        font-weight: 700;
+}
+
+.wpck-admin-shell .wpck-risk-caution .wpck-risk-label {
+        color: #f9e2af;
+}
+
+.wpck-admin-shell .wpck-risk-link {
+        margin-left: 4px;
+        color: var(--wpck-accent);
+}
+
+/* ========================================================================
+   16. FACTS (Affects / Recovery)
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-facts {
+        display: grid;
+        row-gap: 6px;
+        margin: 10px 0 0;
+        font-size: 12px;
+        line-height: 1.5;
+}
+
+.wpck-admin-shell .wpck-fact {
+        display: grid;
+        grid-template-columns: 76px minmax(0, 1fr);
+        column-gap: 10px;
+}
+
+.wpck-admin-shell .wpck-facts dt {
+        margin: 0;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--wpck-muted);
+        font-weight: 600;
+}
+
+.wpck-admin-shell .wpck-facts dd {
+        margin: 0;
+        color: var(--wpck-text);
+}
+
+.wpck-admin-shell .wpck-facts-inner {
+        margin: 12px 0 0;
+        padding: 0 16px;
+}
+
+.wpck-admin-shell .wpck-facts-inner .wpck-facts {
+        margin: 0;
+}
+
+/* ========================================================================
+   17. INFO TAB CATALOGS
+   Feature and options lists on the Plugin Info & Guide tab, plus the
+   developer card. Soft solids only; reuses the existing tokens.
+   ======================================================================== */
+
+.wpck-admin-shell .wpck-card-wide {
+        grid-column: 1 / -1;
+}
+
+.wpck-admin-shell .wpck-feature-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+}
+
+.wpck-admin-shell .wpck-feature-item {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--wpck-border);
+}
+
+.wpck-admin-shell .wpck-feature-item:first-child {
+        padding-top: 2px;
+}
+
+.wpck-admin-shell .wpck-feature-item:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+}
+
+.wpck-admin-shell .wpck-feature-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+}
+
+.wpck-admin-shell .wpck-feature-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--wpck-text-bright);
+}
+
+.wpck-admin-shell .wpck-feature-state {
+        display: inline-flex;
+        align-items: center;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: var(--wpck-alt-2);
+        border: 1px solid var(--wpck-border);
+        color: var(--wpck-muted);
+}
+
+.wpck-admin-shell .wpck-feature-state.is-on {
+        background: var(--wpck-ok-soft);
+        border-color: transparent;
+        color: var(--wpck-ok);
+}
+
+.wpck-admin-shell .wpck-feature-count {
+        font-size: 11px;
+        color: var(--wpck-muted);
+}
+
+.wpck-admin-shell .wpck-feature-desc {
+        margin: 4px 0 0 16px;
+        font-size: 12px;
+        color: var(--wpck-muted);
+        line-height: 1.5;
+}
+
+.wpck-admin-shell .wpck-opt-module + .wpck-opt-module {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--wpck-border);
+}
+
+.wpck-admin-shell .wpck-opt-module-name {
+        margin: 0 0 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--wpck-muted);
+}
+
+.wpck-admin-shell .wpck-opt-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+}
+
+.wpck-admin-shell .wpck-opt-list li {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        flex-wrap: wrap;
+}
+
+.wpck-admin-shell .wpck-opt-label {
+        flex: 1 1 140px;
+        font-size: 13px;
+        color: var(--wpck-text);
+}
+
+.wpck-admin-shell .wpck-opt-type {
+        flex: 0 0 auto;
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--wpck-muted);
+        border: 1px solid var(--wpck-border);
+        border-radius: 999px;
+        padding: 1px 7px;
+}
+
+.wpck-admin-shell .wpck-opt-value {
+        flex: 0 1 auto;
+        font-size: 12px;
+        color: var(--wpck-muted);
+        overflow-wrap: anywhere;
+}
+
+.wpck-admin-shell .wpck-opt-value code {
+        font-size: 11px;
+        background: var(--wpck-alt-2);
+        border: 1px solid var(--wpck-border);
+        border-radius: 4px;
+        padding: 1px 6px;
+        color: var(--wpck-text);
+}
+
+.wpck-admin-shell .wpck-opt-empty {
+        font-style: italic;
+}
+
+.wpck-admin-shell .wpck-dev-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+}
+
+.wpck-admin-shell .wpck-dev-list li {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+}
+
+.wpck-admin-shell .wpck-dev-label {
+        flex: 0 0 80px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--wpck-muted);
+}
+
+.wpck-admin-shell .wpck-dev-value {
+        font-size: 13px;
+        color: var(--wpck-text-bright);
+        overflow-wrap: anywhere;
+}
+
+.wpck-admin-shell a.wpck-dev-value {
+        color: var(--wpck-accent);
+        text-decoration: none;
+}
+
+.wpck-admin-shell a.wpck-dev-value:hover {
+        color: var(--wpck-accent-hover);
+        text-decoration: underline;
+}
+
+/* ========================================================================
+   18. FOCUS + MOTION + NARROW SCREENS
+   ======================================================================== */
+
+.wpck-admin-shell a:focus-visible,
+.wpck-admin-shell summary:focus-visible,
+.wpck-admin-shell button:focus-visible,
+.wpck-admin-shell input:focus-visible,
+.wpck-admin-shell select:focus-visible {
+        outline: 2px solid var(--wpck-accent);
+        outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+        .wpck-admin-shell * {
+                transition: none !important;
+                animation: none !important;
+        }
+}
+
+@media screen and (max-width: 1024px) {
+        .wpck-admin-shell .wpck-export-import-grid {
+                grid-template-columns: 1fr;
+        }
+}
+
+@media screen and (max-width: 782px) {
+        .wpck-admin-shell .wpck-shell-header {
+                flex-wrap: wrap;
+                padding: 12px 16px;
+        }
+
+        .wpck-admin-shell .wpck-shell-nav {
+                order: 3;
+                width: 100%;
+                margin-left: 0;
+                overflow-x: auto;
+        }
+
+        .wpck-admin-shell .wpck-shell-main {
+                padding: 16px;
+        }
+
+        .wpck-admin-shell .wpck-field {
+                grid-template-columns: 1fr;
+        }
+
+        .wpck-admin-shell .wpck-field-hint,
+        .wpck-admin-shell .wpck-chips,
+        .wpck-admin-shell .wpck-menu-picker {
+                grid-column: 1;
+        }
+
+        .wpck-admin-shell .wpck-module-head {
+                grid-template-columns: 1fr;
+                row-gap: 8px;
+        }
+
+        .wpck-admin-shell .wpck-savebar {
+                flex-direction: column;
+                align-items: stretch;
+        }
+}
+
+@media screen and (max-width: 480px) {
+        .wpck-admin-shell .wpck-card-grid {
+                grid-template-columns: 1fr;
+        }
+
+        .wpck-admin-shell .wpck-save-cta {
+                width: 100%;
+                justify-content: center;
+        }
+}
+
+/* ========================================================================
+   19. BRIDGE TOKENS (read by zidan-bridge.css)
+   The names above are the source of truth. This block exists only so
+   zidan-bridge.css can reference --wpck-* by name without a forward
+   reference; it does NOT re-declare values (the old self-referencing
+   block was a no-op and is removed).
+   ======================================================================== */
+
+/* ========================================================================
+   20. CONTENT RESTRICT META BOX + RESTRICTED EXCERPT (front-end)
+   ======================================================================== */
+
+.wpck-restrict-hint {
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--wpck-muted);
+        margin: 0 0 10px;
+}
+
+.wpck-restricted-excerpt {
+        margin: 0 0 1em;
+        padding: 14px 18px;
+        border: 1px solid var(--wpck-border);
+        border-left: 4px solid var(--wpck-accent);
+        border-radius: var(--wpck-radius-sm);
+        background: var(--wpck-accent-soft);
+}
+
+.wpck-restricted-excerpt p {
+        margin: 0 0 8px;
+        font-size: 14px;
+        line-height: 1.55;
+}
+
+.wpck-restricted-excerpt p:last-child {
+        margin-bottom: 0;
+}
