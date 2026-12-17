@@ -2279,6 +2279,209 @@ body.wpck-admin-page .wpck-admin-shell .wp-header-end {
 }
 
 /* ========================================================================
+   9b. TOOLS SCREENS (Move content, Activity log)
+   ======================================================================== */
+
+.wpck-admin-shell.wpck-content-transfer,
+.wpck-admin-shell.wpck-activity-log {
+        max-width: 1000px;
+        padding-bottom: 24px;
+        background: transparent;
+}
+
+.wpck-admin-shell.wpck-content-transfer > h1,
+.wpck-admin-shell.wpck-activity-log > h1 {
+        margin: 0 0 6px;
+        padding: 0;
+        font-size: 23px;
+        font-weight: 600;
+        color: var(--wpck-text-bright);
+}
+
+.wpck-admin-shell.wpck-content-transfer > p,
+.wpck-admin-shell.wpck-activity-log > .description {
+        margin: 0 0 18px;
+        max-width: 72ch;
+        font-size: 13px;
+        color: var(--wpck-muted);
+        line-height: 1.55;
+}
+
+.wpck-admin-shell .wpck-tools-card {
+        min-width: 0;
+        margin: 0 0 16px;
+        padding: 20px 22px;
+        border: 1px solid var(--wpck-border);
+        border-radius: var(--wpck-radius);
+        background: var(--wpck-surface);
+        box-shadow: var(--wpck-shadow-xs);
+}
+
+.wpck-admin-shell.wpck-content-transfer fieldset > legend {
+        float: none;
+        width: auto;
+        margin: 0 0 12px;
+        padding: 18px 0 0;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--wpck-text-bright);
+}
+
+.wpck-content-transfer .wpck-export-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+}
+
+.wpck-content-transfer .wpck-export-row .zs-root {
+        flex: 1 1 300px;
+        max-width: 460px;
+}
+
+.wpck-content-transfer .wpck-import-form .zs-field--file {
+        max-width: 460px;
+}
+
+.wpck-content-transfer p.description {
+        margin: 10px 0 0;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--wpck-muted);
+}
+
+.wpck-content-transfer form p {
+        margin: 14px 0 0;
+}
+
+.wpck-content-transfer .wpck-undo-form p:first-of-type {
+        margin-top: 0;
+}
+
+.wpck-content-transfer .wpck-import-preview h2 {
+        margin: 0 0 12px;
+        padding: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--wpck-text-bright);
+}
+
+.wpck-admin-shell .wpck-table-scroll {
+        overflow-x: auto;
+        border: 1px solid var(--wpck-border);
+        border-radius: var(--wpck-radius-sm);
+}
+
+.wpck-admin-shell .wpck-table-scroll table.widefat {
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+}
+
+.wpck-content-transfer .wpck-table-scroll table.widefat {
+        min-width: 560px;
+}
+
+.wpck-activity-log .wpck-table-scroll table.widefat {
+        min-width: 680px;
+}
+
+.wpck-admin-shell .wpck-data-table th,
+.wpck-admin-shell .wpck-data-table td {
+        padding: 10px 12px;
+        font-size: 12.5px;
+        vertical-align: top;
+}
+
+/* Activity log */
+.wpck-activity-log .wpck-log-filter {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 14px;
+}
+
+.wpck-activity-log .wpck-log-filter select {
+        width: auto;
+        min-width: 190px;
+        max-width: 100%;
+}
+
+.wpck-activity-log .wpck-log-count {
+        margin: 0 0 12px;
+        font-size: 12px;
+        color: var(--wpck-muted);
+}
+
+.wpck-activity-log table.widefat th:first-child,
+.wpck-activity-log table.widefat td:first-child,
+.wpck-activity-log table.widefat td:last-child {
+        white-space: nowrap;
+}
+
+.wpck-activity-log table.widefat td:nth-child(4) {
+        overflow-wrap: anywhere;
+}
+
+.wpck-activity-log .wpck-log-empty {
+        margin: 0;
+        padding: 16px;
+        border: 1px dashed var(--wpck-border-strong);
+        border-radius: var(--wpck-radius-sm);
+        background: var(--wpck-surface-2);
+        color: var(--wpck-muted);
+        font-size: 12.5px;
+}
+
+.wpck-activity-log .wpck-log-clear {
+        margin: 16px 0 0;
+        padding-top: 14px;
+        border-top: 1px solid var(--wpck-border);
+}
+
+.wpck-admin-shell .wpck-btn-danger {
+        border-color: #e0b4b4;
+        color: var(--wpck-danger);
+}
+
+.wpck-admin-shell .wpck-btn-danger:hover {
+        border-color: var(--wpck-danger);
+        color: var(--wpck-danger);
+        background: var(--wpck-danger-soft);
+}
+
+@media screen and (max-width: 782px) {
+        .wpck-admin-shell .wpck-tools-card {
+                padding: 16px;
+        }
+
+        .wpck-content-transfer .wpck-export-row {
+                flex-direction: column;
+                align-items: stretch;
+        }
+
+        .wpck-content-transfer .wpck-export-row .zs-root {
+                flex: none;
+                max-width: none;
+        }
+
+        .wpck-content-transfer .wpck-import-form .zs-field--file {
+                max-width: none;
+        }
+
+        .wpck-content-transfer .wpck-btn {
+                width: 100%;
+        }
+
+        .wpck-activity-log .wpck-log-filter select {
+                flex: 1 1 160px;
+                min-width: 0;
+        }
+}
+
+/* ========================================================================
    10. FRONT-END HELPERS (restricted excerpt)
    ======================================================================== */
 

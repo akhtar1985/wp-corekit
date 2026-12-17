@@ -18,7 +18,9 @@ Rebuilt the Settings and Info & Guide screens in a light, wp-admin-native style.
 - Mobile tabs compacted to fit one row at 375px, and the Info & Guide stat tiles now use a 2×2 grid on small screens.
 - Fixed the Import dropzone layout and labels: the vendor title and hint attributes are now used, the accept filter is `.json`, and the file label rule no longer overrides the dropzone.
 - Replaced the missing `dashicons-import` icon with `dashicons-migrate` on the Move content card and the Info & Guide tools list.
-- Tested on WordPress 7.2 with PHP 8.2.29 in a signed-in browser: toggle, Discard, Save, reload persistence and restore were driven through the real screen, and the counts, save bar and Save button state updated correctly. Re-checked the three tabs at 1440×900 and 390×844 with no horizontal overflow and no console errors.
+- Restyled Tools > Move content and Tools > Activity log in the shared admin design: cards, plain fieldset labels, aligned form controls, 36px buttons, a capped import dropzone and a scrollable preview table. The activity log now loads the admin stylesheet, uses a card layout with a filter row, and scrolls its table inside the card on mobile instead of widening the page.
+- Moved both Tools screens to the shared `.wpck-btn`, `.wpck-tools-card`, `.wpck-table-scroll` and `.wpck-data-table` classes and removed the old WordPress `.button` classes from their buttons. The shared `.wpck-btn` rule is unchanged, so the Settings screen buttons keep their size.
+- Tested on WordPress 7.2 with PHP 8.2.29 in a signed-in browser: toggle, Discard, Save, reload persistence and restore were driven through the real screen, and the counts, save bar and Save button state updated correctly. Re-checked the three tabs and both Tools screens at 1440×900 and 390×844 with no horizontal overflow and no console errors.
 
 ## 3.6.6 (2026-12-17)
 

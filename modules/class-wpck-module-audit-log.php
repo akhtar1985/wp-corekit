@@ -101,9 +101,28 @@ final class WPCK_Module_Audit_Log {
 
 		if ( is_admin() ) {
 			add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+			add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ), 10, 1 );
 			add_action( 'admin_post_wpck_clear_log', array( __CLASS__, 'handle_clear' ) );
 			add_action( 'admin_init', array( __CLASS__, 'privacy_policy' ) );
 		}
+	}
+
+	/**
+	 * Loads the shared admin stylesheet on the log screen only.
+	 *
+	 * @param string $hook Current admin page hook.
+	 * @return void
+	 */
+	public static function enqueue( $hook ) {
+		if ( 'tools_page_' . self::PAGE !== $hook ) {
+			return;
+		}
+
+		if ( ! wp_style_is( 'wpck-admin', 'registered' ) ) {
+			wp_register_style( 'wpck-admin', WPCK_URL . 'assets/css/admin.css', array( 'dashicons' ), WPCK_VERSION . '.5' );
+		}
+
+		wp_enqueue_style( 'wpck-admin' );
 	}
 
 	/**
@@ -611,7 +630,7 @@ final class WPCK_Module_Audit_Log {
 			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} ORDER BY id DESC LIMIT %d", self::SHOW ) );
 		}
 
-		echo '<div class="wrap">';
+		echo '<div class="wrap wpck-admin-shell wpck-activity-log">';
 		echo '<h1>' . esc_html__( 'Activity log', 'wp-corekit' ) . '</h1>';
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display-only notice flag; no state is changed here.
@@ -621,6 +640,7 @@ final class WPCK_Module_Audit_Log {
 
 		echo '<p class="description">' . esc_html( sprintf( /* translators: 1: rows kept, 2: retention days. */ __( 'The last %1$d entries, kept for %2$d days. New events push older ones out; nothing is sent anywhere.', 'wp-corekit' ), (int) $settings['audit_log_max'], (int) $settings['audit_log_retention'] ) ) . '</p>';
 
+		echo '<div class="wpck-tools-card">';
 		echo '<form method="get" action="' . esc_url( admin_url( 'tools.php' ) ) . '" class="wpck-log-filter">';
 		echo '<input type="hidden" name="page" value="' . esc_attr( self::PAGE ) . '" />';
 		echo '<label for="wpck-log-action" class="screen-reader-text">' . esc_html__( 'Filter by action', 'wp-corekit' ) . '</label>';
@@ -630,16 +650,17 @@ final class WPCK_Module_Audit_Log {
 			echo '<option value="' . esc_attr( $key ) . '"' . selected( $chosen, $key, false ) . '>' . esc_html( $label ) . '</option>';
 		}
 		echo '</select> ';
-		echo '<button type="submit" class="button">' . esc_html__( 'Filter', 'wp-corekit' ) . '</button>';
+		echo '<button type="submit" class="wpck-btn">' . esc_html__( 'Filter', 'wp-corekit' ) . '</button>';
 
 		echo '</form>';
 
-		echo '<p>' . esc_html( sprintf( /* translators: 1: rows on this screen, 2: rows stored. */ __( 'Showing %1$d of %2$d stored entries.', 'wp-corekit' ), count( $rows ), $total ) ) . '</p>';
+		echo '<p class="wpck-log-count">' . esc_html( sprintf( /* translators: 1: rows on this screen, 2: rows stored. */ __( 'Showing %1$d of %2$d stored entries.', 'wp-corekit' ), count( $rows ), $total ) ) . '</p>';
 
 		if ( empty( $rows ) ) {
-			echo '<p>' . esc_html__( 'No entries yet. Sign-ins, settings saves, trashed or deleted content and plugin or user changes will appear here.', 'wp-corekit' ) . '</p>';
+			echo '<p class="wpck-log-empty">' . esc_html__( 'No entries yet. Sign-ins, settings saves, trashed or deleted content and plugin or user changes will appear here.', 'wp-corekit' ) . '</p>';
 		} else {
-			echo '<table class="widefat striped">';
+			echo '<div class="wpck-table-scroll">';
+			echo '<table class="widefat striped wpck-data-table">';
 			echo '<caption class="screen-reader-text">' . esc_html__( 'Activity log entries, newest first', 'wp-corekit' ) . '</caption>';
 			echo '<thead><tr>';
 			echo '<th scope="col">' . esc_html__( 'When', 'wp-corekit' ) . '</th>';
@@ -660,13 +681,15 @@ final class WPCK_Module_Audit_Log {
 				echo '</tr>';
 			}
 			echo '</tbody></table>';
+			echo '</div>';
 		}
 
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="wpck-log-clear">';
 		echo '<input type="hidden" name="action" value="wpck_clear_log" />';
 		wp_nonce_field( self::NONCE );
-		echo '<button type="submit" class="button button-link-delete" id="wpck-clear-log" onclick="return confirm(\'' . esc_js( __( 'Delete every logged entry? This cannot be undone.', 'wp-corekit' ) ) . '\');">' . esc_html__( 'Clear the log', 'wp-corekit' ) . '</button>';
+		echo '<button type="submit" class="wpck-btn wpck-btn-danger" id="wpck-clear-log" onclick="return confirm(\'' . esc_js( __( 'Delete every logged entry? This cannot be undone.', 'wp-corekit' ) ) . '\');">' . esc_html__( 'Clear the log', 'wp-corekit' ) . '</button>';
 		echo '</form>';
+		echo '</div>';
 
 		echo '</div>';
 	}

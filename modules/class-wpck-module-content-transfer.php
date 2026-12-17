@@ -87,7 +87,7 @@ final class WPCK_Module_Content_Transfer {
                 }
 
                 if ( ! wp_style_is( 'wpck-admin', 'registered' ) ) {
-                        wp_register_style( 'wpck-admin', WPCK_URL . 'assets/css/admin.css', array( 'dashicons' ), WPCK_VERSION );
+                        wp_register_style( 'wpck-admin', WPCK_URL . 'assets/css/admin.css', array( 'dashicons' ), WPCK_VERSION . '.5' );
                 }
 
                 wp_enqueue_style( 'wpck-admin' );
@@ -341,7 +341,7 @@ final class WPCK_Module_Content_Transfer {
                 $action  = admin_url( 'admin.php?action=' . self::IMPORT_ACTION );
                 $picker  = self::picker_posts();
                 ?>
-                <div class="wrap wpck-content-transfer">
+                <div class="wrap wpck-admin-shell wpck-content-transfer">
                         <h1><?php esc_html_e( 'Move content', 'wp-corekit' ); ?></h1>
                         <p><?php esc_html_e( 'One post or page leaves as a JSON file and arrives here as a draft. An import never edits or deletes an item that is already on the site.', 'wp-corekit' ); ?></p>
 
@@ -358,18 +358,20 @@ final class WPCK_Module_Content_Transfer {
                         <form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="wpck-inline-form">
                                 <input type="hidden" name="action" value="<?php echo esc_attr( self::EXPORT_ACTION ); ?>">
                                 <input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( self::EXPORT_ACTION ) ); ?>">
-                                <fieldset>
-                                        <legend class="wpck-field-label"><?php esc_html_e( 'Export an item', 'wp-corekit' ); ?></legend>
-                                        <select name="post" id="wpck-export-post" data-zidan-select data-zidan-placeholder="<?php esc_attr_e( 'Choose a post or page…', 'wp-corekit' ); ?>">
-                                                <option value=""><?php esc_html_e( 'Choose a post or page…', 'wp-corekit' ); ?></option>
-                                                <?php foreach ( $picker as $item ) : ?>
-                                                        <option value="<?php echo esc_attr( (string) $item->ID ); ?>"><?php echo esc_html( self::picker_label( $item ) ); ?></option>
-                                                <?php endforeach; ?>
-                                        </select>
-                                        <button type="submit" class="button button-secondary"><?php esc_html_e( 'Download as JSON', 'wp-corekit' ); ?></button>
+                                <fieldset class="wpck-tools-card">
+                                        <legend><?php esc_html_e( 'Export an item', 'wp-corekit' ); ?></legend>
+                                        <div class="wpck-export-row">
+                                                <select name="post" id="wpck-export-post" data-zidan-select data-zidan-placeholder="<?php esc_attr_e( 'Choose a post or page…', 'wp-corekit' ); ?>">
+                                                        <option value=""><?php esc_html_e( 'Choose a post or page…', 'wp-corekit' ); ?></option>
+                                                        <?php foreach ( $picker as $item ) : ?>
+                                                                <option value="<?php echo esc_attr( (string) $item->ID ); ?>"><?php echo esc_html( self::picker_label( $item ) ); ?></option>
+                                                        <?php endforeach; ?>
+                                                </select>
+                                                <button type="submit" class="wpck-btn"><?php esc_html_e( 'Download as JSON', 'wp-corekit' ); ?></button>
+                                        </div>
+                                        <p class="description"><?php esc_html_e( 'The row action on each list does the same for the item you are looking at.', 'wp-corekit' ); ?></p>
                                 </fieldset>
                         </form>
-                        <p class="description"><?php esc_html_e( 'The row action on each list does the same for the item you are looking at.', 'wp-corekit' ); ?></p>
 
                         <?php if ( $pending ) : ?>
                                 <?php self::render_preview( $pending, $action ); ?>
@@ -377,16 +379,16 @@ final class WPCK_Module_Content_Transfer {
                                 <form method="post" action="<?php echo esc_url( $action ); ?>" enctype="multipart/form-data" class="wpck-import-form">
                                         <?php wp_nonce_field( self::IMPORT_ACTION, '_wpnonce_wpck_content' ); ?>
                                         <input type="hidden" name="wpck_step" value="preview">
-                                        <fieldset>
-                                                <legend class="wpck-field-label"><?php esc_html_e( 'Import a file', 'wp-corekit' ); ?></legend>
+                                        <fieldset class="wpck-tools-card">
+                                                <legend><?php esc_html_e( 'Import a file', 'wp-corekit' ); ?></legend>
                                                 <input type="file" name="wpck_content_file" id="wpck_content_file" accept=".json" required data-zidan-file data-variant="dropzone" data-zidan-max-size="1048576" data-zidan-title="<?php esc_attr_e( 'Choose a file', 'wp-corekit' ); ?>" data-zidan-drop-hint="<?php esc_attr_e( 'or drop it here', 'wp-corekit' ); ?>">
-                                                <p><button type="submit" class="button button-secondary"><?php esc_html_e( 'Read the file and show what would be created', 'wp-corekit' ); ?></button></p>
+                                                <p><button type="submit" class="wpck-btn wpck-btn-primary"><?php esc_html_e( 'Read the file and show what would be created', 'wp-corekit' ); ?></button></p>
                                         </fieldset>
                                 </form>
                         <?php endif; ?>
 
                         <?php if ( $last ) : ?>
-                                <form method="post" action="<?php echo esc_url( $action ); ?>" class="wpck-undo-form">
+                                <form method="post" action="<?php echo esc_url( $action ); ?>" class="wpck-undo-form wpck-tools-card">
                                         <?php wp_nonce_field( self::IMPORT_ACTION, '_wpnonce_wpck_content' ); ?>
                                         <input type="hidden" name="wpck_step" value="undo">
                                         <p class="description">
@@ -401,7 +403,7 @@ final class WPCK_Module_Content_Transfer {
                                                 );
                                                 ?>
                                         </p>
-                                        <p><button type="submit" class="button"><?php esc_html_e( 'Delete the draft this import created', 'wp-corekit' ); ?></button> <a href="<?php echo esc_url( get_edit_post_link( (int) $last['post_id'] ) ); ?>"><?php esc_html_e( 'Edit it', 'wp-corekit' ); ?></a></p>
+                                        <p><button type="submit" class="wpck-btn"><?php esc_html_e( 'Delete the draft this import created', 'wp-corekit' ); ?></button> <a href="<?php echo esc_url( get_edit_post_link( (int) $last['post_id'] ) ); ?>"><?php esc_html_e( 'Edit it', 'wp-corekit' ); ?></a></p>
                                 </form>
                         <?php endif; ?>
                 </div>
@@ -420,9 +422,10 @@ final class WPCK_Module_Content_Transfer {
                 $fields = $parsed['fields'];
                 $types  = WPCK_Content_Transfer::import_types();
                 ?>
-                <div class="wpck-import-preview">
+                <div class="wpck-import-preview wpck-tools-card">
                         <h2><?php esc_html_e( 'What this file holds', 'wp-corekit' ); ?></h2>
-                        <table class="widefat striped">
+                        <div class="wpck-table-scroll">
+                        <table class="widefat striped wpck-data-table">
                                 <tbody>
                                         <tr><th scope="row"><?php esc_html_e( 'From', 'wp-corekit' ); ?></th><td><code><?php echo esc_html( $pending['file'] ); ?></code><?php echo ! empty( $parsed['plugin_version'] ) ? ' <span class="description">(WP CoreKit ' . esc_html( $parsed['plugin_version'] ) . ')</span>' : ''; ?></td></tr>
                                         <tr><th scope="row"><?php esc_html_e( 'Kind', 'wp-corekit' ); ?></th><td><strong><?php echo esc_html( isset( $types[ $fields['post_type'] ] ) ? $types[ $fields['post_type'] ] : $fields['post_type'] ); ?></strong></td></tr>
@@ -433,6 +436,7 @@ final class WPCK_Module_Content_Transfer {
                                         <tr><th scope="row"><?php esc_html_e( 'Becomes', 'wp-corekit' ); ?></th><td><?php esc_html_e( 'A new draft, written by you.', 'wp-corekit' ); ?></td></tr>
                                 </tbody>
                         </table>
+                        </div>
 
                         <?php if ( $parsed['meta_refused'] > 0 ) : ?>
                                 <p class="description"><?php echo esc_html( sprintf( /* translators: %s: number of fields. */ _n( '%s custom field in the file is not allowed here and will be left out.', '%s custom fields in the file are not allowed here and will be left out.', (int) $parsed['meta_refused'], 'wp-corekit' ), number_format_i18n( (int) $parsed['meta_refused'] ) ) ); ?></p>
@@ -446,7 +450,7 @@ final class WPCK_Module_Content_Transfer {
                                 <?php wp_nonce_field( self::IMPORT_ACTION, '_wpnonce_wpck_content' ); ?>
                                 <input type="hidden" name="wpck_step" value="apply">
                                 <input type="hidden" name="wpck_token" value="<?php echo esc_attr( $pending['token'] ); ?>">
-                                <p><button type="submit" class="button button-primary"><?php esc_html_e( 'Create the draft', 'wp-corekit' ); ?></button> <button type="submit" name="wpck_step" value="cancel" class="button"><?php esc_html_e( 'Cancel', 'wp-corekit' ); ?></button></p>
+                                <p><button type="submit" class="wpck-btn wpck-btn-primary"><?php esc_html_e( 'Create the draft', 'wp-corekit' ); ?></button> <button type="submit" name="wpck_step" value="cancel" class="wpck-btn"><?php esc_html_e( 'Cancel', 'wp-corekit' ); ?></button></p>
                         </form>
                 </div>
                 <?php
