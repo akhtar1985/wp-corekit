@@ -34,6 +34,22 @@ final class WPCK_Admin {
                 add_action( 'admin_init', array( __CLASS__, 'register' ) );
                 add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
                 add_filter( 'plugin_action_links_' . WPCK_BASENAME, array( __CLASS__, 'action_links' ) );
+                add_filter( 'admin_body_class', array( __CLASS__, 'body_class' ) );
+        }
+
+        /**
+         * Adds a body class on the plugin screen so the page background matches
+         * the shell and the layout can use the full wp-admin content width.
+         *
+         * @param string $classes Existing body classes.
+         * @return string
+         */
+        public static function body_class( $classes ) {
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen check; no state is changed.
+                if ( isset( $_GET['page'] ) && self::PAGE === sanitize_key( wp_unslash( $_GET['page'] ) ) ) {
+                        $classes .= ' wpck-admin-page';
+                }
+                return $classes;
         }
 
         /**
@@ -142,30 +158,32 @@ final class WPCK_Admin {
 
                 self::enqueue_zidan();
 
+                $asset_version = WPCK_VERSION . '.3';
+
                 wp_enqueue_style(
                         'wpck-admin',
                         WPCK_URL . 'assets/css/admin.css',
                         array( 'dashicons', 'wpck-zidan-theme' ),
-                        WPCK_VERSION
+                        $asset_version
                 );
                 wp_enqueue_style(
                         'wpck-zidan-bridge',
                         WPCK_URL . 'assets/css/zidan-bridge.css',
                         array( 'wpck-admin', 'wpck-zidan-theme' ),
-                        WPCK_VERSION
+                        $asset_version
                 );
                 wp_enqueue_script(
                         'wpck-admin',
                         WPCK_URL . 'assets/js/admin.js',
                         array( 'wpck-zidan-form' ),
-                        WPCK_VERSION,
+                        $asset_version,
                         true
                 );
                 wp_enqueue_script(
                         'wpck-zidan-bootstrap',
                         WPCK_URL . 'assets/js/zidan-bootstrap.js',
                         array( 'wpck-zidan-form' ),
-                        WPCK_VERSION,
+                        $asset_version,
                         true
                 );
         }
@@ -769,6 +787,16 @@ final class WPCK_Admin {
                         $by_group[ $group ][ $id ] = $module;
                 }
 
+                $active_by_group = array();
+                foreach ( $by_group as $group_key => $group_modules ) {
+                        $active_by_group[ $group_key ] = 0;
+                        foreach ( $group_modules as $id => $module ) {
+                                if ( ! empty( $values[ 'enable_' . $id ] ) ) {
+                                        ++$active_by_group[ $group_key ];
+                                }
+                        }
+                }
+
                 // Capture optional panels appended by modules (legacy hook, kept for
                 // backward compat; the export/import panel now renders in its own tab).
                 ob_start();
@@ -780,30 +808,37 @@ final class WPCK_Admin {
                 $acf_status  = '';
                 if ( '' !== $acf_version ) {
                         /* translators: %s: Advanced Custom Fields version number. */
-                        $acf_status = ' · ' . sprintf( __( 'ACF %s detected', 'wp-corekit' ), $acf_version );
+                        $acf_status = sprintf( __( 'ACF %s detected', 'wp-corekit' ), $acf_version );
                 } elseif ( ! empty( $values['enable_post_manager'] ) || ! empty( $values['enable_page_manager'] ) ) {
-                        $acf_status = ' · ' . __( 'ACF not active', 'wp-corekit' );
+                        $acf_status = __( 'ACF not active', 'wp-corekit' );
                 }
+
+                $group_icons = array(
+                        'content'     => 'dashicons-edit-large',
+                        'performance' => 'dashicons-performance',
+                        'admin'       => 'dashicons-admin-generic',
+                        'security'    => 'dashicons-shield',
+                        'tools'       => 'dashicons-admin-tools',
+                );
 
                 echo '<div id="plugin-modern-ui" class="wrap wpck-admin-shell" data-on="' . esc_attr__( 'On', 'wp-corekit' ) . '" data-off="' . esc_attr__( 'Off', 'wp-corekit' ) . '">';
 
-                // --- Sticky header bar ---
+                // --- Top bar ---
                 echo '<header class="wpck-shell-header">';
                 echo '<div class="wpck-shell-brand">';
                 echo '<span class="wpck-shell-icon dashicons dashicons-admin-generic" aria-hidden="true"></span>';
-                echo '<h1>' . esc_html__( 'WP CoreKit', 'wp-corekit' ) . '</h1>';
-                echo '<span class="wpck-version-pill">v' . esc_html( WPCK_VERSION ) . '</span>';
+                echo '<div class="wpck-shell-brand-text"><h1>' . esc_html__( 'WP CoreKit', 'wp-corekit' ) . '</h1><span class="wpck-version-pill">v' . esc_html( WPCK_VERSION ) . '</span></div>';
                 echo '</div>';
                 echo '<nav class="wpck-shell-nav" aria-label="' . esc_attr__( 'Plugin tabs', 'wp-corekit' ) . '">';
-                echo '<a class="wpck-nav-pill is-active" href="#tab-settings">' . esc_html__( 'Settings', 'wp-corekit' ) . '</a>';
-                echo '<a class="wpck-nav-pill" href="#tab-export-import">' . esc_html__( 'Export / Import', 'wp-corekit' ) . '</a>';
-                echo '<a class="wpck-nav-pill" href="#tab-info">' . esc_html__( 'Plugin Info & Guide', 'wp-corekit' ) . '</a>';
+                echo '<a class="wpck-nav-pill is-active" href="#tab-settings"><span class="dashicons dashicons-admin-generic" aria-hidden="true"></span>' . esc_html__( 'Settings', 'wp-corekit' ) . '</a>';
+                echo '<a class="wpck-nav-pill" href="#tab-export-import"><span class="dashicons dashicons-download" aria-hidden="true"></span>' . esc_html__( 'Export / Import', 'wp-corekit' ) . '</a>';
+                echo '<a class="wpck-nav-pill" href="#tab-info"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span>' . esc_html__( 'Info & Guide', 'wp-corekit' ) . '</a>';
                 echo '</nav>';
                 echo '<div class="wpck-shell-actions">';
-                echo '<span class="wpck-version-pill"><strong id="wpck-active-count">' . (int) $active . '</strong>';
+                echo '<span class="wpck-active-chip"><span class="wpck-status-dot' . ( $active > 0 ? ' is-on' : '' ) . '" aria-hidden="true"></span><strong id="wpck-active-count">' . (int) $active . '</strong>';
                 /* translators: %d: total number of modules in the plugin. */
                 echo esc_html( sprintf( __( ' of %d active', 'wp-corekit' ), count( $modules ) ) ) . '</span>';
-                echo '<button type="submit" form="wpck-settings-form" class="wpck-save-cta">' . esc_html__( 'Save Changes', 'wp-corekit' ) . '<span class="wpck-unsaved-dot" aria-hidden="true"></span></button>';
+                echo '<button type="submit" form="wpck-settings-form" class="wpck-save-cta">' . esc_html__( 'Save changes', 'wp-corekit' ) . '<span class="wpck-unsaved-dot" aria-hidden="true"></span></button>';
                 echo '</div>';
                 echo '</header>';
 
@@ -830,6 +865,39 @@ final class WPCK_Admin {
                 // --- Tab 1: Settings ---
                 echo '<section id="tab-settings" class="wpck-tab-panel is-active">';
 
+                // Jump links live inside the tab so they work with the form below.
+                echo '<div class="wpck-layout">';
+
+                echo '<aside class="wpck-side" aria-label="' . esc_attr__( 'Module groups', 'wp-corekit' ) . '">';
+                echo '<div class="wpck-side-card">';
+                echo '<p class="wpck-side-title">' . esc_html__( 'Module groups', 'wp-corekit' ) . '</p>';
+                echo '<nav class="wpck-side-nav">';
+                foreach ( $groups as $group_key => $group ) {
+                        if ( empty( $by_group[ $group_key ] ) ) {
+                                continue;
+                        }
+                        $g_total  = count( $by_group[ $group_key ] );
+                        $g_active = $active_by_group[ $group_key ];
+                        echo '<a class="wpck-side-link" href="#wpck-group-' . esc_attr( $group_key ) . '" data-group-link="' . esc_attr( $group_key ) . '">';
+                        echo '<span class="dashicons ' . esc_attr( isset( $group_icons[ $group_key ] ) ? $group_icons[ $group_key ] : 'dashicons-category' ) . '" aria-hidden="true"></span>';
+                        echo '<span class="wpck-side-label">' . esc_html( $group['label'] ) . '</span>';
+                        echo '<span class="wpck-side-count" title="' . esc_attr( sprintf( /* translators: 1: active modules, 2: total modules in the group. */ __( '%1$d of %2$d active', 'wp-corekit' ), $g_active, $g_total ) ) . '">' . (int) $g_active . '/' . (int) $g_total . '</span>';
+                        echo '</a>';
+                }
+                echo '</nav>';
+                echo '<div class="wpck-side-tools">';
+                echo '<button type="button" class="wpck-mini-btn wpck-expand-all">' . esc_html__( 'Expand all', 'wp-corekit' ) . '</button>';
+                echo '<button type="button" class="wpck-mini-btn wpck-collapse-all">' . esc_html__( 'Collapse all', 'wp-corekit' ) . '</button>';
+                echo '</div>';
+                echo '<p class="wpck-side-note"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span>' . esc_html__( 'Every module is OFF by default. Turn on only what you need.', 'wp-corekit' ) . '</p>';
+                echo '</div>';
+                echo '</aside>';
+
+                echo '<div class="wpck-content">';
+
+                echo '<form id="wpck-settings-form" method="post" action="options.php">';
+                settings_fields( self::GROUP );
+
                 echo '<div class="wpck-toolbar">';
                 echo '<div class="wpck-filter-bar" role="group" aria-label="' . esc_attr__( 'Filter modules by state', 'wp-corekit' ) . '">';
                 echo '<button type="button" class="wpck-filter-pill is-active" data-filter="all">' . esc_html__( 'All', 'wp-corekit' ) . ' <span class="wpck-filter-count" id="wpck-count-all">' . (int) count( $modules ) . '</span></button>';
@@ -846,10 +914,7 @@ final class WPCK_Admin {
 
                 echo '<p class="wpck-empty" hidden role="status"><span class="wpck-empty-text" data-no-match="' . esc_attr( $no_match_label ) . '">' . esc_html__( 'No modules match your search.', 'wp-corekit' ) . '</span> <button type="button" class="wpck-btn wpck-clear-search">' . esc_html__( 'Clear search', 'wp-corekit' ) . '</button></p>';
 
-                echo '<form id="wpck-settings-form" method="post" action="options.php">';
-                settings_fields( self::GROUP );
-
-                echo '<div class="wpck-groups">';
+                echo '<div>';
                 foreach ( $groups as $group_key => $group ) {
                         if ( empty( $by_group[ $group_key ] ) ) {
                                 continue;
@@ -857,8 +922,11 @@ final class WPCK_Admin {
 
                         echo '<section class="wpck-group" data-group="' . esc_attr( $group_key ) . '" id="wpck-group-' . esc_attr( $group_key ) . '">';
                         echo '<div class="wpck-group-head">';
-                        echo '<h2>' . esc_html( $group['label'] ) . ' <span class="wpck-group-count">' . count( $by_group[ $group_key ] ) . '</span></h2>';
-                        echo '<p>' . esc_html( $group['desc'] ) . '</p>';
+                        echo '<div class="wpck-group-heading">';
+                        echo '<span class="wpck-group-icon dashicons ' . esc_attr( isset( $group_icons[ $group_key ] ) ? $group_icons[ $group_key ] : 'dashicons-category' ) . '" aria-hidden="true"></span>';
+                        echo '<div><h2>' . esc_html( $group['label'] ) . ' <span class="wpck-group-count">' . (int) count( $by_group[ $group_key ] ) . '</span></h2>';
+                        echo '<p>' . esc_html( $group['desc'] ) . '</p></div>';
+                        echo '</div>';
                         echo '</div>';
                         echo '<div class="wpck-rows">';
 
@@ -872,11 +940,13 @@ final class WPCK_Admin {
 
                 // Sticky save bar inside the form.
                 echo '<div class="wpck-savebar">';
-                echo '<p class="wpck-save-status"><span class="wpck-save-dot" aria-hidden="true"></span><span class="wpck-save-text" aria-live="polite" data-saved="' . esc_attr__( 'All changes saved', 'wp-corekit' ) . '" data-dirty="' . esc_attr__( 'Unsaved changes', 'wp-corekit' ) . '" data-saving="' . esc_attr__( 'Saving…', 'wp-corekit' ) . '">' . esc_html__( 'All changes saved', 'wp-corekit' ) . '</span></p>';
+                echo '<p class="wpck-save-status"><span class="wpck-save-dot" aria-hidden="true"></span><span class="wpck-save-text" aria-live="polite" data-saved="' . esc_attr__( 'All changes saved', 'wp-corekit' ) . '" data-dirty="' . esc_attr__( 'You have unsaved changes', 'wp-corekit' ) . '" data-saving="' . esc_attr__( 'Saving…', 'wp-corekit' ) . '">' . esc_html__( 'All changes saved', 'wp-corekit' ) . '</span></p>';
                 echo '<div class="wpck-save-actions"><button type="button" class="wpck-btn wpck-discard">' . esc_html__( 'Discard changes', 'wp-corekit' ) . '</button><button type="submit" class="wpck-btn wpck-btn-primary">' . esc_html__( 'Save changes', 'wp-corekit' ) . '</button></div>';
                 echo '</div>';
 
                 echo '</form>';
+                echo '</div>'; // .wpck-content
+                echo '</div>'; // .wpck-layout
                 echo '</section>';
 
                 // --- Tab 2: Export / Import ---
@@ -899,12 +969,9 @@ final class WPCK_Admin {
         /**
          * Renders the Plugin Info & Guide tab.
          *
-         * Four short cards introduce the plugin; three catalogs follow. The
-         * feature catalog lists every module grouped like the Settings tab,
-         * with its live On/Off state. The options catalog lists every stored
-         * setting with its type and the value saved right now. Both are built
-         * from the registry, so they can never drift out of sync with the
-         * Settings tab. The last card names the developer.
+         * A summary hero with live counts, quick-start cards, tools and hooks,
+         * then the feature catalog and the stored-options catalog. Both catalogs
+         * are built from the registry, so they never drift from the Settings tab.
          *
          * @param array<string, mixed> $modules All modules.
          * @param int                  $active  Active count.
@@ -914,43 +981,96 @@ final class WPCK_Admin {
          * @return void
          */
         private static function render_info_panel( $modules, $active, $acf, $values, $copy ) {
+                $groups   = self::groups();
+                $total    = count( $modules );
+                $inactive = $total - (int) $active;
+
+                $options_total = 0;
+                foreach ( $modules as $module ) {
+                        $options_total += isset( $module['fields'] ) ? count( $module['fields'] ) : 0;
+                }
+
+                // --- Hero ---
+                echo '<div class="wpck-info-hero">';
+                echo '<div>';
+                echo '<span class="wpck-info-badge"><span class="dashicons dashicons-admin-generic" aria-hidden="true"></span>' . esc_html__( 'Plugin guide', 'wp-corekit' ) . '</span>';
+                echo '<h2>' . esc_html__( 'WP CoreKit', 'wp-corekit' ) . '</h2>';
+                echo '<p class="wpck-info-lead">' . esc_html__( 'A switchboard of optional WordPress utilities. Every module is OFF by default, so activating the plugin changes nothing until you switch something on.', 'wp-corekit' ) . '</p>';
+                echo '<div class="wpck-info-chips">';
+                echo '<span class="wpck-info-chip"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>' . esc_html__( 'OFF by default', 'wp-corekit' ) . '</span>';
+                echo '<span class="wpck-info-chip"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>' . esc_html__( 'No cron jobs', 'wp-corekit' ) . '</span>';
+                echo '<span class="wpck-info-chip"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>' . esc_html__( 'No outbound HTTP', 'wp-corekit' ) . '</span>';
+                echo '<span class="wpck-info-chip"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span>' . esc_html__( 'No tracking', 'wp-corekit' ) . '</span>';
+                echo '</div>';
+                echo '</div>';
+                echo '<div class="wpck-info-hero-badge"><span>v' . esc_html( WPCK_VERSION ) . '</span><small>' . esc_html__( 'installed version', 'wp-corekit' ) . '</small></div>';
+                echo '</div>';
+
+                // --- Live stat tiles ---
+                echo '<div class="wpck-stat-grid">';
+                echo '<div class="wpck-stat-card wpck-stat-accent"><span class="dashicons dashicons-controls-play" aria-hidden="true"></span><strong>' . (int) $active . '</strong><span>' . esc_html__( 'Active modules', 'wp-corekit' ) . '</span></div>';
+                echo '<div class="wpck-stat-card"><span class="dashicons dashicons-admin-plugins" aria-hidden="true"></span><strong>' . (int) $total . '</strong><span>' . esc_html__( 'Available modules', 'wp-corekit' ) . '</span></div>';
+                echo '<div class="wpck-stat-card"><span class="dashicons dashicons-admin-generic" aria-hidden="true"></span><strong>' . (int) $options_total . '</strong><span>' . esc_html__( 'Stored options', 'wp-corekit' ) . '</span></div>';
+                echo '<div class="wpck-stat-card wpck-stat-ok"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span><strong>' . (int) $inactive . '</strong><span>' . esc_html__( 'Inactive modules', 'wp-corekit' ) . '</span></div>';
+                echo '</div>';
+
+                // --- Overview cards ---
                 echo '<div class="wpck-card-grid">';
 
                 echo '<div class="wpck-card">';
-                echo '<div class="wpck-card-header"><span class="wpck-card-icon dashicons dashicons-info" aria-hidden="true"></span><div><h3 class="wpck-card-title">' . esc_html__( 'About this plugin', 'wp-corekit' ) . '</h3><p class="wpck-card-desc">' . esc_html__( 'A small set of optional WordPress utilities, built for shared hosting.', 'wp-corekit' ) . '</p></div></div>';
-                echo '<p class="wpck-card-desc">' . esc_html( sprintf( /* translators: 1: active count, 2: total count, 3: version */ __( '%1$d of %2$d modules active on version %3$s.', 'wp-corekit' ), (int) $active, count( $modules ), WPCK_VERSION ) ) . '</p>';
+                echo '<div class="wpck-card-header"><span class="wpck-card-icon dashicons dashicons-info-outline" aria-hidden="true"></span><div><h3 class="wpck-card-title">' . esc_html__( 'About this plugin', 'wp-corekit' ) . '</h3><p class="wpck-card-desc">' . esc_html__( 'What WP CoreKit is and what is on right now.', 'wp-corekit' ) . '</p></div></div>';
+                echo '<p class="wpck-card-desc">' . esc_html( sprintf( /* translators: 1: active count, 2: total count, 3: version */ __( '%1$d of %2$d modules are active on version %3$s.', 'wp-corekit' ), (int) $active, (int) $total, WPCK_VERSION ) ) . '</p>';
                 if ( '' !== $acf ) {
-                        echo '<p class="wpck-card-desc">' . esc_html( ucfirst( ltrim( $acf, ' ·' ) ) ) . '</p>';
+                        echo '<p class="wpck-card-desc">' . esc_html( ucfirst( ltrim( $acf, ' ·' ) ) ) . '.</p>';
                 }
+                echo '<div class="wpck-quickstart">';
+                echo '<p class="wpck-quickstart-title">' . esc_html__( 'Quick start', 'wp-corekit' ) . '</p>';
+                echo '<ol class="wpck-steps">';
+                echo '<li><span class="wpck-step-num">1</span><div><strong>' . esc_html__( 'Open Settings', 'wp-corekit' ) . '</strong><p>' . esc_html__( 'Pick a group in the sidebar and turn on the module you need.', 'wp-corekit' ) . '</p></div></li>';
+                echo '<li><span class="wpck-step-num">2</span><div><strong>' . esc_html__( 'Open Details & options', 'wp-corekit' ) . '</strong><p>' . esc_html__( 'Read what the module affects, how to undo it, and adjust its options.', 'wp-corekit' ) . '</p></div></li>';
+                echo '<li><span class="wpck-step-num">3</span><div><strong>' . esc_html__( 'Save changes', 'wp-corekit' ) . '</strong><p>' . esc_html__( 'Use the Save button. Each change also shows the before-enable warning first.', 'wp-corekit' ) . '</p></div></li>';
+                echo '</ol>';
+                echo '</div>';
                 echo '</div>';
 
                 echo '<div class="wpck-card">';
-                echo '<div class="wpck-card-header"><span class="wpck-card-icon dashicons dashicons-shield" aria-hidden="true"></span><div><h3 class="wpck-card-title">' . esc_html__( 'Build rules', 'wp-corekit' ) . '</h3><p class="wpck-card-desc">' . esc_html__( 'Every module is OFF by default. No cron, no outbound HTTP, no tracking.', 'wp-corekit' ) . '</p></div></div>';
-                echo '<details class="wpck-accordion"><summary>' . esc_html__( 'What the rules mean', 'wp-corekit' ) . '</summary><div class="wpck-accordion-body">';
-                echo '<p class="wpck-field-hint">' . esc_html__( 'Settings live in one autoloaded option (wpck_settings). Snippet bodies live in a second option (wpck_snippets) with autoload off. The only custom table belongs to the optional activity log and exists only while that module is on.', 'wp-corekit' ) . '</p>';
-                echo '<p class="wpck-field-hint">' . esc_html__( 'No CSS or JavaScript is added to the public site unless you enable CSS/JS snippets.', 'wp-corekit' ) . '</p>';
-                echo '</div></details>';
+                echo '<div class="wpck-card-header"><span class="wpck-card-icon dashicons dashicons-shield" aria-hidden="true"></span><div><h3 class="wpck-card-title">' . esc_html__( 'Build rules', 'wp-corekit' ) . '</h3><p class="wpck-card-desc">' . esc_html__( 'The promises this plugin keeps on your site.', 'wp-corekit' ) . '</p></div></div>';
+                echo '<ul class="wpck-rule-list">';
+                echo '<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><div><strong>' . esc_html__( 'Everything off by default', 'wp-corekit' ) . '</strong><p>' . esc_html__( 'Activating the plugin adds no front-end output and changes no behaviour.', 'wp-corekit' ) . '</p></div></li>';
+                echo '<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><div><strong>' . esc_html__( 'One settings option', 'wp-corekit' ) . '</strong><p>' . esc_html__( 'Settings live in wpck_settings. Snippet bodies live in wpck_snippets with autoload off.', 'wp-corekit' ) . '</p></div></li>';
+                echo '<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><div><strong>' . esc_html__( 'One optional table', 'wp-corekit' ) . '</strong><p>' . esc_html__( 'Only the Activity log module creates a database table, and only while it is on.', 'wp-corekit' ) . '</p></div></li>';
+                echo '<li><span class="dashicons dashicons-yes" aria-hidden="true"></span><div><strong>' . esc_html__( 'Clean uninstall', 'wp-corekit' ) . '</strong><p>' . esc_html__( 'Options, meta, transients and the log table are removed on delete.', 'wp-corekit' ) . '</p></div></li>';
+                echo '</ul>';
                 echo '</div>';
 
                 echo '<div class="wpck-card">';
                 echo '<div class="wpck-card-header"><span class="wpck-card-icon dashicons dashicons-admin-tools" aria-hidden="true"></span><div><h3 class="wpck-card-title">' . esc_html__( 'Tools screens', 'wp-corekit' ) . '</h3><p class="wpck-card-desc">' . esc_html__( 'Extra screens this plugin adds under Tools.', 'wp-corekit' ) . '</p></div></div>';
-                echo '<details class="wpck-accordion"><summary>' . esc_html__( 'Tools > Activity log', 'wp-corekit' ) . '</summary><div class="wpck-accordion-body"><p class="wpck-field-hint">' . esc_html__( 'Readable and clearable at Tools > Activity log. Ten event types, retention and row cap, privacy exporter and eraser.', 'wp-corekit' ) . '</p></div></details>';
-                echo '<details class="wpck-accordion"><summary>' . esc_html__( 'Tools > Move content', 'wp-corekit' ) . '</summary><div class="wpck-accordion-body"><p class="wpck-field-hint">' . esc_html__( 'Move one post or page between sites as a JSON file. Import creates a draft and can be undone for six hours.', 'wp-corekit' ) . '</p></div></details>';
-                echo '<details class="wpck-accordion"><summary>' . esc_html__( 'Tools > Sort Order', 'wp-corekit' ) . '</summary><div class="wpck-accordion-body"><p class="wpck-field-hint">' . esc_html__( 'Drag-and-drop ordering for pages, custom post types and taxonomies.', 'wp-corekit' ) . '</p></div></details>';
-                echo '<details class="wpck-accordion"><summary>' . esc_html__( 'Tools > Where is this used', 'wp-corekit' ) . '</summary><div class="wpck-accordion-body"><p class="wpck-field-hint">' . esc_html__( 'Answers which menus, posts and ACF fields use an item.', 'wp-corekit' ) . '</p></div></details>';
+                echo '<ul class="wpck-tool-list">';
+                $tools = array(
+                        array( 'dashicons-list-view', __( 'Tools > Activity log', 'wp-corekit' ), __( 'Readable and clearable log with ten event types, retention, row cap, privacy exporter and eraser.', 'wp-corekit' ) ),
+                        array( 'dashicons-import', __( 'Tools > Move content', 'wp-corekit' ), __( 'Move one post or page between sites as a JSON file. Import creates a draft and can be undone for six hours.', 'wp-corekit' ) ),
+                        array( 'dashicons-editor-ol', __( 'Tools > Sort Order', 'wp-corekit' ), __( 'Drag-and-drop ordering for pages, custom post types and taxonomies.', 'wp-corekit' ) ),
+                        array( 'dashicons-search', __( 'Tools > Where is this used', 'wp-corekit' ), __( 'Answers which menus, posts and ACF fields use an item.', 'wp-corekit' ) ),
+                );
+                foreach ( $tools as $tool ) {
+                        echo '<li><span class="wpck-tool-icon dashicons ' . esc_attr( $tool[0] ) . '" aria-hidden="true"></span><div><strong>' . esc_html( $tool[1] ) . '</strong><p>' . esc_html( $tool[2] ) . '</p></div></li>';
+                }
+                echo '</ul>';
                 echo '</div>';
 
                 echo '<div class="wpck-card">';
-                echo '<div class="wpck-card-header"><span class="wpck-card-icon dashicons dashicons-book" aria-hidden="true"></span><div><h3 class="wpck-card-title">' . esc_html__( 'Filters & constants', 'wp-corekit' ) . '</h3><p class="wpck-card-desc">' . esc_html__( 'Code hooks for developers.', 'wp-corekit' ) . '</p></div></div>';
-                echo '<details class="wpck-accordion"><summary>' . esc_html__( 'Safe-mode constants', 'wp-corekit' ) . '</summary><div class="wpck-accordion-body">';
-                echo '<p class="wpck-field-hint"><code>WPCK_DISABLE_SNIPPETS</code> — turns all CSS/JS snippets off in wp-config.php.</p>';
-                echo '<p class="wpck-field-hint"><code>WPCK_RECOVER_LOGIN</code> — restores wp-login.php if the custom login slug is lost.</p>';
-                echo '</div></details>';
-                echo '<details class="wpck-accordion"><summary>' . esc_html__( 'REST restriction filter', 'wp-corekit' ) . '</summary><div class="wpck-accordion-body"><p class="wpck-field-hint"><code>wpck_public_rest_routes</code> — add a public REST route in a small plugin.</p></div></details>';
+                echo '<div class="wpck-card-header"><span class="wpck-card-icon dashicons dashicons-editor-code" aria-hidden="true"></span><div><h3 class="wpck-card-title">' . esc_html__( 'Filters & constants', 'wp-corekit' ) . '</h3><p class="wpck-card-desc">' . esc_html__( 'Code hooks for developers.', 'wp-corekit' ) . '</p></div></div>';
+                echo '<ul class="wpck-hook-list">';
+                echo '<li><code>WPCK_DISABLE_SNIPPETS</code><span>' . esc_html__( 'Turns all CSS/JS snippets off in wp-config.php.', 'wp-corekit' ) . '</span></li>';
+                echo '<li><code>WPCK_RECOVER_LOGIN</code><span>' . esc_html__( 'Restores wp-login.php if the custom login slug is lost.', 'wp-corekit' ) . '</span></li>';
+                echo '<li><code>WPCK_DISABLE_MAINTENANCE</code><span>' . esc_html__( 'Makes the site public again while maintenance mode stays on.', 'wp-corekit' ) . '</span></li>';
+                echo '<li><code>wpck_public_rest_routes</code><span>' . esc_html__( 'Add a public REST route in a small plugin.', 'wp-corekit' ) . '</span></li>';
+                echo '</ul>';
                 echo '</div>';
 
+                echo '</div>'; // .wpck-card-grid
+
                 // --- Feature catalog: every module, grouped like the Settings tab. ---
-                $groups            = self::groups();
                 $features_by_group = array();
                 foreach ( $modules as $id => $module ) {
                         $meta  = isset( $copy[ $id ] ) ? $copy[ $id ] : array();
@@ -959,37 +1079,39 @@ final class WPCK_Admin {
                 }
 
                 echo '<div class="wpck-card wpck-card-wide">';
-                echo '<div class="wpck-card-header"><span class="wpck-card-icon dashicons dashicons-grid-view" aria-hidden="true"></span><div><h3 class="wpck-card-title">' . esc_html__( 'All features', 'wp-corekit' ) . '</h3><p class="wpck-card-desc">' . esc_html( sprintf( /* translators: 1: active count, 2: total module count. */ __( 'Every module in this version, grouped as on the Settings tab. %1$d of %2$d are on right now.', 'wp-corekit' ), (int) $active, count( $modules ) ) ) . '</p></div></div>';
+                echo '<div class="wpck-card-header"><span class="wpck-card-icon dashicons dashicons-grid-view" aria-hidden="true"></span><div><h3 class="wpck-card-title">' . esc_html__( 'All features', 'wp-corekit' ) . '</h3><p class="wpck-card-desc">' . esc_html( sprintf( /* translators: 1: active count, 2: total module count. */ __( 'Every module in this version, grouped as on the Settings tab. %1$d of %2$d are on right now.', 'wp-corekit' ), (int) $active, (int) $total ) ) . '</p></div></div>';
 
                 foreach ( $groups as $group_key => $group ) {
                         if ( empty( $features_by_group[ $group_key ] ) ) {
                                 continue;
                         }
 
-                        echo '<details class="wpck-accordion"><summary>' . esc_html( $group['label'] ) . '<span class="wpck-filter-count">' . (int) count( $features_by_group[ $group_key ] ) . '</span></summary><div class="wpck-accordion-body">';
-                        echo '<ul class="wpck-feature-list">';
+                        echo '<div class="wpck-catalog-group">';
+                        echo '<div class="wpck-catalog-head"><h4>' . esc_html( $group['label'] ) . '</h4><span class="wpck-group-count">' . (int) count( $features_by_group[ $group_key ] ) . '</span></div>';
+                        echo '<div class="wpck-feature-grid">';
 
                         foreach ( $features_by_group[ $group_key ] as $id => $module ) {
                                 $meta  = isset( $copy[ $id ] ) ? $copy[ $id ] : array();
                                 $title = isset( $meta['title'] ) ? $meta['title'] : $id;
                                 $desc  = isset( $meta['desc'] ) ? $meta['desc'] : '';
+                                $icon  = isset( $meta['icon'] ) ? $meta['icon'] : 'dashicons-admin-generic';
                                 $on    = ! empty( $values[ 'enable_' . $id ] );
                                 $count = count( $module['fields'] );
 
-                                echo '<li class="wpck-feature-item">';
+                                echo '<article class="wpck-feature-card' . ( $on ? ' is-on' : '' ) . '">';
                                 echo '<div class="wpck-feature-top">';
-                                echo '<span class="wpck-status-dot' . ( $on ? ' is-on' : '' ) . '" aria-hidden="true"></span>';
+                                echo '<span class="wpck-feature-icon dashicons ' . esc_attr( $icon ) . '" aria-hidden="true"></span>';
                                 echo '<strong class="wpck-feature-name">' . esc_html( $title ) . '</strong>';
-                                echo '<span class="wpck-feature-state' . ( $on ? ' is-on' : '' ) . '">' . ( $on ? esc_html__( 'On', 'wp-corekit' ) : esc_html__( 'Off', 'wp-corekit' ) ) . '</span>';
+                                echo '<span class="wpck-feature-state' . ( $on ? ' is-on' : '' ) . '"><span class="wpck-status-dot' . ( $on ? ' is-on' : '' ) . '" aria-hidden="true"></span>' . ( $on ? esc_html__( 'On', 'wp-corekit' ) : esc_html__( 'Off', 'wp-corekit' ) ) . '</span>';
+                                echo '</div>';
+                                echo '<p class="wpck-feature-desc">' . esc_html( $desc ) . '</p>';
                                 if ( $count > 0 ) {
                                         echo '<span class="wpck-feature-count">' . esc_html( sprintf( /* translators: %d: number of stored options. */ _n( '%d option', '%d options', $count, 'wp-corekit' ), $count ) ) . '</span>';
                                 }
-                                echo '</div>';
-                                echo '<p class="wpck-feature-desc">' . esc_html( $desc ) . '</p>';
-                                echo '</li>';
+                                echo '</article>';
                         }
 
-                        echo '</ul></div></details>';
+                        echo '</div></div>';
                 }
 
                 echo '</div>';
@@ -1005,17 +1127,13 @@ final class WPCK_Admin {
                         $options_by_group[ $group ][ $id ] = $module;
                 }
 
-                $total_options       = 0;
                 $modules_with_options = 0;
                 foreach ( $options_by_group as $group_modules ) {
                         $modules_with_options += count( $group_modules );
-                        foreach ( $group_modules as $module ) {
-                                $total_options += count( $module['fields'] );
-                        }
                 }
 
                 echo '<div class="wpck-card wpck-card-wide">';
-                echo '<div class="wpck-card-header"><span class="wpck-card-icon dashicons dashicons-list-view" aria-hidden="true"></span><div><h3 class="wpck-card-title">' . esc_html__( 'Options & settings', 'wp-corekit' ) . '</h3><p class="wpck-card-desc">' . esc_html( sprintf( /* translators: 1: option count, 2: module count. */ __( '%1$d stored options across %2$d modules, each with the value saved right now. Modules without their own options are single toggles and are listed under All features.', 'wp-corekit' ), (int) $total_options, (int) $modules_with_options ) ) . '</p></div></div>';
+                echo '<div class="wpck-card-header"><span class="wpck-card-icon dashicons dashicons-list-view" aria-hidden="true"></span><div><h3 class="wpck-card-title">' . esc_html__( 'Options & settings', 'wp-corekit' ) . '</h3><p class="wpck-card-desc">' . esc_html( sprintf( /* translators: 1: option count, 2: module count. */ __( '%1$d stored options across %2$d modules, each with the value saved right now. Modules without their own options are single toggles and are listed under All features.', 'wp-corekit' ), (int) $options_total, (int) $modules_with_options ) ) . '</p></div></div>';
 
                 foreach ( $groups as $group_key => $group ) {
                         if ( empty( $options_by_group[ $group_key ] ) ) {
@@ -1032,9 +1150,10 @@ final class WPCK_Admin {
                         foreach ( $options_by_group[ $group_key ] as $id => $module ) {
                                 $meta  = isset( $copy[ $id ] ) ? $copy[ $id ] : array();
                                 $title = isset( $meta['title'] ) ? $meta['title'] : $id;
+                                $on    = ! empty( $values[ 'enable_' . $id ] );
 
                                 echo '<div class="wpck-opt-module">';
-                                echo '<p class="wpck-opt-module-name">' . esc_html( $title ) . '</p>';
+                                echo '<p class="wpck-opt-module-name"><span class="wpck-status-dot' . ( $on ? ' is-on' : '' ) . '" aria-hidden="true"></span>' . esc_html( $title ) . '</p>';
                                 echo '<ul class="wpck-opt-list">';
 
                                 foreach ( $module['fields'] as $key => $field ) {
@@ -1058,15 +1177,15 @@ final class WPCK_Admin {
                 echo '</div>';
 
                 // --- Developer card. ---
-                echo '<div class="wpck-card">';
-                echo '<div class="wpck-card-header"><span class="wpck-card-icon dashicons dashicons-businessperson" aria-hidden="true"></span><div><h3 class="wpck-card-title">' . esc_html__( 'Developer', 'wp-corekit' ) . '</h3><p class="wpck-card-desc">' . esc_html__( 'Plugin author and support contact.', 'wp-corekit' ) . '</p></div></div>';
-                echo '<ul class="wpck-dev-list">';
-                echo '<li><span class="wpck-dev-label">' . esc_html__( 'Name', 'wp-corekit' ) . '</span><span class="wpck-dev-value">Akhtar Ali Shekh</span></li>';
-                echo '<li><span class="wpck-dev-label">' . esc_html__( 'Email', 'wp-corekit' ) . '</span><a class="wpck-dev-value" href="mailto:web.aliakhtar@gmail.com">web.aliakhtar@gmail.com</a></li>';
-                echo '<li><span class="wpck-dev-label">' . esc_html__( 'GitHub', 'wp-corekit' ) . '</span><a class="wpck-dev-value" href="https://github.com/akhtar1985" target="_blank" rel="noopener noreferrer">github.com/akhtar1985<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'wp-corekit' ) . '</span></a></li>';
-                echo '</ul>';
+                echo '<div class="wpck-card wpck-card-wide wpck-dev-card">';
+                echo '<div class="wpck-dev-info">';
+                echo '<div class="wpck-dev-avatar" aria-hidden="true">AS</div>';
+                echo '<div><h3 class="wpck-card-title">Akhtar Ali Shekh</h3><p class="wpck-card-desc">' . esc_html__( 'Plugin author and support contact.', 'wp-corekit' ) . '</p></div>';
                 echo '</div>';
-
+                echo '<div class="wpck-dev-links">';
+                echo '<a class="wpck-dev-link" href="mailto:web.aliakhtar@gmail.com"><span class="dashicons dashicons-email-alt" aria-hidden="true"></span>web.aliakhtar@gmail.com</a>';
+                echo '<a class="wpck-dev-link" href="https://github.com/akhtar1985" target="_blank" rel="noopener noreferrer"><span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span>github.com/akhtar1985<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'wp-corekit' ) . '</span></a>';
+                echo '</div>';
                 echo '</div>';
         }
 
@@ -1159,6 +1278,11 @@ final class WPCK_Admin {
          * Render one module card.
          *
          * @param string               $id     Module ID.
+
+        /**
+         * Render one module card.
+         *
+         * @param string               $id     Module ID.
          * @param array<string, mixed> $module Module registry entry.
          * @param array<string, mixed> $copy   Labels and metadata.
          * @param array<string, mixed> $values Current settings.
@@ -1169,6 +1293,7 @@ final class WPCK_Admin {
                 $title = isset( $meta['title'] ) ? $meta['title'] : $id;
                 $desc  = isset( $meta['desc'] ) ? $meta['desc'] : '';
                 $group = isset( $meta['group'] ) ? $meta['group'] : 'tools';
+                $icon  = isset( $meta['icon'] ) ? (string) $meta['icon'] : 'dashicons-admin-generic';
                 $on    = ! empty( $values[ 'enable_' . $id ] );
 
                 $affects  = isset( $meta['affects'] ) ? (string) $meta['affects'] : '';
@@ -1180,24 +1305,32 @@ final class WPCK_Admin {
                 }
                 $search = strtolower( implode( ' ', $search_parts ) );
 
+                $has_fields = ! empty( $module['fields'] );
+                $field_count = $has_fields ? count( $module['fields'] ) : 0;
+
                 echo '<article class="wpck-module-card' . ( $on ? ' is-on' : '' ) . '" data-wpck-item data-group="' . esc_attr( $group ) . '" data-search="' . esc_attr( $search ) . '">';
                 echo '<div class="wpck-module-head">';
-                echo '<div class="wpck-toggle">';
+                echo '<span class="wpck-module-icon dashicons ' . esc_attr( $icon ) . '" aria-hidden="true"></span>';
+                echo '<div class="wpck-module-heading">';
+                echo '<h3 class="wpck-module-title" id="wpck-title-' . esc_attr( $id ) . '">' . esc_html( $title ) . '</h3>';
+                echo '<p class="wpck-module-desc">' . esc_html( $desc ) . '</p>';
+                echo '</div>';
+                echo '<div class="wpck-module-control">';
+                echo '<span class="wpck-state-pill"><span class="wpck-status-dot' . ( $on ? ' is-on' : '' ) . '" aria-hidden="true"></span><span class="wpck-toggle-state">' . ( $on ? esc_html__( 'On', 'wp-corekit' ) : esc_html__( 'Off', 'wp-corekit' ) ) . '</span></span>';
                 echo '<label class="wpck-toggle">';
                 echo '<input type="checkbox" class="wpck-toggle-input wpck-module-toggle" name="' . esc_attr( WPCK_Settings::OPTION . '[enable_' . $id . ']' ) . '" value="1"' . checked( 1, (int) $values[ 'enable_' . $id ], false ) . ' aria-label="' . esc_attr( sprintf( /* translators: %s: module name */ __( 'Enable %s', 'wp-corekit' ), $title ) ) . '">';
                 echo '<span class="wpck-toggle-track" aria-hidden="true"></span>';
                 echo '</label>';
-                echo '<span class="wpck-toggle-state">' . ( $on ? esc_html__( 'On', 'wp-corekit' ) : esc_html__( 'Off', 'wp-corekit' ) ) . '</span>';
                 echo '</div>';
-                echo '<h3 class="wpck-module-title" id="wpck-title-' . esc_attr( $id ) . '"><span class="wpck-status-dot' . ( $on ? ' is-on' : '' ) . '" aria-hidden="true"></span>' . esc_html( $title ) . '</h3>';
                 echo '</div>';
+
                 echo '<div class="wpck-module-body">';
-                echo '<p class="wpck-module-desc">' . esc_html( $desc ) . '</p>';
 
                 if ( ! empty( $meta['risk']['text'] ) ) {
                         $level = ( isset( $meta['risk']['level'] ) && 'danger' === $meta['risk']['level'] ) ? 'danger' : 'caution';
                         echo '<div class="wpck-risk wpck-risk-' . esc_attr( $level ) . '">';
-                        echo '<p class="wpck-risk-text"><strong class="wpck-risk-label">' . esc_html__( '(Before you enable)', 'wp-corekit' ) . '</strong> ' . esc_html( (string) $meta['risk']['text'] );
+                        echo '<span class="dashicons dashicons-warning" aria-hidden="true"></span>';
+                        echo '<p class="wpck-risk-text"><strong class="wpck-risk-label">' . esc_html__( 'Before you enable:', 'wp-corekit' ) . '</strong> ' . esc_html( (string) $meta['risk']['text'] );
                         if ( ! empty( $meta['risk']['url'] ) ) {
                                 echo ' <a class="wpck-risk-link" href="' . esc_url( (string) $meta['risk']['url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( (string) $meta['risk']['label'] ) . '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'wp-corekit' ) . '</span></a>';
                         }
@@ -1205,28 +1338,25 @@ final class WPCK_Admin {
                 }
 
                 $facts = self::facts_html( $affects, $recovery );
-                // A row that is off and has settings keeps its facts one click away, so the
-                // list reads as a list. A row that is on is open already, and a row with no
-                // settings has nowhere to put them, so both keep the facts in view.
-                $has_fields   = ! empty( $module['fields'] );
-                $facts_inline = '' === $facts || ! $has_fields || $on;
 
-                if ( $facts_inline && '' !== $facts ) {
-                        echo $facts; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built and escaped in facts_html().
-                }
-
-                if ( $has_fields ) {
+                if ( ! $has_fields ) {
+                        if ( '' !== $facts ) {
+                                echo $facts; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built and escaped in facts_html().
+                        }
+                } else {
                         // Native disclosure: keyboard and screen-reader support without JavaScript.
                         echo '<details class="wpck-accordion"' . ( $on ? ' open' : '' ) . '>';
-                        echo '<summary>' . esc_html__( 'Details', 'wp-corekit' ) . '</summary>';
-                        if ( ! $facts_inline ) {
-                                echo '<div class="wpck-facts-inner">' . $facts . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built and escaped in facts_html().
+                        echo '<summary>' . esc_html__( 'Details & options', 'wp-corekit' ) . '<span class="wpck-filter-count">' . (int) $field_count . '</span></summary>';
+                        echo '<div class="wpck-accordion-body">';
+                        if ( '' !== $facts ) {
+                                echo $facts; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built and escaped in facts_html().
                         }
                         echo '<div class="wpck-row-body"><div class="wpck-fields">';
                         foreach ( $module['fields'] as $key => $field ) {
                                 self::render_field( $key, $field, $copy, $values );
                         }
                         echo '</div></div>';
+                        echo '</div>';
                         echo '</details>';
                 }
 
@@ -1248,10 +1378,10 @@ final class WPCK_Admin {
 
                 $html = '<dl class="wpck-facts">';
                 if ( '' !== $affects ) {
-                        $html .= '<div class="wpck-fact"><dt>' . esc_html__( 'Affects', 'wp-corekit' ) . '</dt><dd>' . esc_html( $affects ) . '</dd></div>';
+                        $html .= '<div class="wpck-fact"><dt><span class="dashicons dashicons-visibility" aria-hidden="true"></span>' . esc_html__( 'Affects', 'wp-corekit' ) . '</dt><dd>' . esc_html( $affects ) . '</dd></div>';
                 }
                 if ( '' !== $recovery ) {
-                        $html .= '<div class="wpck-fact"><dt>' . esc_html__( 'Recovery', 'wp-corekit' ) . '</dt><dd>' . esc_html( $recovery ) . '</dd></div>';
+                        $html .= '<div class="wpck-fact wpck-fact-recovery"><dt><span class="dashicons dashicons-undo" aria-hidden="true"></span>' . esc_html__( 'Recovery', 'wp-corekit' ) . '</dt><dd>' . esc_html( $recovery ) . '</dd></div>';
                 }
 
                 return $html . '</dl>';
@@ -1273,13 +1403,13 @@ final class WPCK_Admin {
                 if ( 'bool' === $field['type'] ) {
                         echo '<div class="wpck-field wpck-field-bool">';
                         echo '<label class="wpck-field-label" for="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</label>';
-                        echo '<label class="wpck-switch">';
+                        echo '<div class="wpck-field-control"><label class="wpck-switch">';
                         // data-zidan-switch hands the toggle to ZidanForm when JS runs; the
                         // .wpck-switch-track span stays as the no-JS fallback. The .wpck-state
                         // span (rendered below the toggle) keeps the ON/OFF text in both modes.
                         echo '<input type="checkbox" class="wpck-switch-input" id="' . esc_attr( $key ) . '" name="' . esc_attr( WPCK_Settings::OPTION . '[' . $key . ']' ) . '" value="1"' . checked( 1, (int) $value, false ) . ' data-zidan-switch data-variant="ios">';
                         echo '<span class="wpck-switch-track" aria-hidden="true"></span>';
-                        echo '</label>';
+                        echo '</label></div>';
                         echo '</div>';
                         return;
                 }
@@ -1308,6 +1438,7 @@ final class WPCK_Admin {
                                 $attributes .= ' data-reserved="' . esc_attr( implode( ',', WPCK_Settings::RESERVED_SLUGS ) ) . '"';
                                 $attributes .= ' data-slug-messages="' . esc_attr( (string) wp_json_encode( $messages ) ) . '"';
                         }
+                        echo '<div class="wpck-field-control">';
                         echo '<input type="text" class="regular-text"' . $attributes . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Every part of $attributes is escaped above.
 
                         if ( $is_slug ) {
@@ -1316,6 +1447,7 @@ final class WPCK_Admin {
                         } else {
                                 echo '<p class="wpck-hint" id="' . esc_attr( $hint_id ) . '">' . esc_html__( 'Lowercase letters, numbers and hyphens only.', 'wp-corekit' ) . '</p>';
                         }
+                        echo '</div>';
                         echo '</div>';
                         return;
                 }
@@ -1327,6 +1459,7 @@ final class WPCK_Admin {
                         // data-zidan-select upgrades the native dropdown to a searchable listbox;
                         // the native <select> and its <option> values stay, so the Settings API
                         // read on save is unchanged.
+                        echo '<div class="wpck-field-control">';
                         echo '<select id="' . esc_attr( $key ) . '" name="' . esc_attr( WPCK_Settings::OPTION . '[' . $key . ']' ) . '" data-zidan-select>';
                         foreach ( $options as $option ) {
                                 $option       = (string) $option;
@@ -1339,6 +1472,7 @@ final class WPCK_Admin {
                         $hint = isset( $copy[ $key . '_hint' ] ) ? $copy[ $key . '_hint' ] : __( 'Choose where the snippets load. Admin snippets also load on this screen.', 'wp-corekit' );
                         echo '<p class="wpck-hint">' . esc_html( $hint ) . '</p>';
                         echo '</div>';
+                        echo '</div>';
                         return;
                 }
 
@@ -1348,6 +1482,7 @@ final class WPCK_Admin {
                         echo '<label class="wpck-field-label" for="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</label>';
                         // data-zidan-textarea adds autogrow; the native textarea keeps its name
                         // and value, so the existing kses/js/slug sanitisers are unchanged.
+                        echo '<div class="wpck-field-control">';
                         echo '<textarea class="large-text code" id="' . esc_attr( $key ) . '" name="' . esc_attr( WPCK_Settings::OPTION . '[' . $key . ']' ) . '" rows="6" spellcheck="false" data-zidan-textarea data-zidan-autogrow="true">' . esc_textarea( (string) $value ) . '</textarea>';
                         if ( isset( $field['sanitize'] ) && 'menu_renames' === $field['sanitize'] ) {
                                 echo '<p class="wpck-hint">' . esc_html__( 'One menu per line as slug|New label, for example tools.php|Site tools. Only the roles above are affected. Unknown slugs are ignored.', 'wp-corekit' ) . '</p>';
@@ -1362,6 +1497,7 @@ final class WPCK_Admin {
                         } else {
                                 echo '<p class="wpck-hint">' . esc_html__( 'Printed inside a style tag. All HTML tags are stripped when saved.', 'wp-corekit' ) . '</p>';
                         }
+                        echo '</div>';
                         echo '</div>';
                         return;
                 }
@@ -1378,18 +1514,18 @@ final class WPCK_Admin {
                         unset( $types['attachment'] );
                         echo '<fieldset class="wpck-field">';
                         echo '<legend class="wpck-field-label">' . esc_html( $label ) . '</legend>';
-                        echo '<div class="wpck-chips">';
+                        echo '<div class="wpck-field-control"><div class="wpck-chips">';
                         foreach ( $types as $type ) {
                                 $checked = in_array( (string) $type->name, $chosen, true );
                                 echo '<label class="wpck-chip' . ( $checked ? ' is-checked' : '' ) . '">';
                                 // data-variant="button": the chip renders as a pill button. The
                                 // .wpck-chip wrapper and the is-checked class drive admin.js state.
-                                echo '<input type="checkbox" name="' . esc_attr( WPCK_Settings::OPTION . '[' . $key . '][]' ) . '" value="' . esc_attr( $type->name ) . '"' . checked( true, $checked, false ) . ' data-zidan-checkbox data-variant="button">';
+                                echo '<input type="checkbox" name="' . esc_attr( WPCK_Settings::OPTION . '[' . $key . '][]' ) . '" value="' . esc_attr( $type->name ) . '"' . checked( true, $checked, false ) . '>';
                                 echo '<span>' . esc_html( $type->labels->name ) . '</span>';
                                 echo '</label>';
                         }
                         echo '</div>';
-                        echo '<p class="wpck-hint">' . esc_html__( 'Choose post types that can be reordered. Only public types with a list screen are shown. Attachments are excluded.', 'wp-corekit' ) . '</p>';
+                        echo '<p class="wpck-hint">' . esc_html__( 'Choose post types that can be reordered. Only public types with a list screen are shown. Attachments are excluded.', 'wp-corekit' ) . '</p></div>';
                         echo '</fieldset>';
                         return;
                 }
@@ -1405,6 +1541,7 @@ final class WPCK_Admin {
                         );
                         echo '<fieldset class="wpck-field">';
                         echo '<legend class="wpck-field-label">' . esc_html( $label ) . '</legend>';
+                        echo '<div class="wpck-field-control">';
                         if ( empty( $taxonomies ) ) {
                                 echo '<p class="wpck-hint">' . esc_html__( 'No public taxonomies are registered.', 'wp-corekit' ) . '</p>';
                         } else {
@@ -1412,13 +1549,14 @@ final class WPCK_Admin {
                                 foreach ( $taxonomies as $taxonomy ) {
                                         $checked = in_array( (string) $taxonomy->name, $chosen, true );
                                         echo '<label class="wpck-chip' . ( $checked ? ' is-checked' : '' ) . '">';
-                                        echo '<input type="checkbox" name="' . esc_attr( WPCK_Settings::OPTION . '[' . $key . '][]' ) . '" value="' . esc_attr( $taxonomy->name ) . '"' . checked( true, $checked, false ) . ' data-zidan-checkbox data-variant="button">';
+                                        echo '<input type="checkbox" name="' . esc_attr( WPCK_Settings::OPTION . '[' . $key . '][]' ) . '" value="' . esc_attr( $taxonomy->name ) . '"' . checked( true, $checked, false ) . '>';
                                         echo '<span>' . esc_html( $taxonomy->labels->name ) . '</span>';
                                         echo '</label>';
                                 }
                                 echo '</div>';
                                 echo '<p class="wpck-hint">' . esc_html__( 'Terms in chosen taxonomies can be reordered. Front-end term queries use the saved order.', 'wp-corekit' ) . '</p>';
                         }
+                        echo '</div>';
                         echo '</fieldset>';
                         return;
                 }
@@ -1428,6 +1566,7 @@ final class WPCK_Admin {
                         $groups = self::menu_choices();
                         echo '<fieldset class="wpck-field">';
                         echo '<legend class="wpck-field-label">' . esc_html( $label ) . '</legend>';
+                        echo '<div class="wpck-field-control">';
                         if ( empty( $groups ) ) {
                                 echo '<p class="wpck-hint">' . esc_html__( 'No admin menus were detected for the current user.', 'wp-corekit' ) . '</p>';
                         } else {
@@ -1438,14 +1577,14 @@ final class WPCK_Admin {
                                         echo '<summary>' . esc_html( $group['label'] ) . '</summary>';
                                         echo '<div class="wpck-chips">';
                                         echo '<label class="wpck-chip' . ( $parent_checked ? ' is-checked' : '' ) . '">';
-                                        echo '<input type="checkbox" name="' . esc_attr( WPCK_Settings::OPTION . '[' . $key . '][]' ) . '" value="' . esc_attr( $parent_slug ) . '"' . checked( true, $parent_checked, false ) . ' data-zidan-checkbox data-variant="button">';
+                                        echo '<input type="checkbox" name="' . esc_attr( WPCK_Settings::OPTION . '[' . $key . '][]' ) . '" value="' . esc_attr( $parent_slug ) . '"' . checked( true, $parent_checked, false ) . '>';
                                         echo '<span>' . esc_html__( 'Entire menu', 'wp-corekit' ) . '</span>';
                                         echo '</label>';
                                         foreach ( $group['children'] as $child_slug => $child_label ) {
                                                 $value_key = $parent_slug . '|' . $child_slug;
                                                 $checked   = in_array( $value_key, $chosen, true );
                                                 echo '<label class="wpck-chip' . ( $checked ? ' is-checked' : '' ) . '">';
-                                                echo '<input type="checkbox" name="' . esc_attr( WPCK_Settings::OPTION . '[' . $key . '][]' ) . '" value="' . esc_attr( $value_key ) . '"' . checked( true, $checked, false ) . ' data-zidan-checkbox data-variant="button">';
+                                                echo '<input type="checkbox" name="' . esc_attr( WPCK_Settings::OPTION . '[' . $key . '][]' ) . '" value="' . esc_attr( $value_key ) . '"' . checked( true, $checked, false ) . '>';
                                                 echo '<span>' . esc_html( $child_label ) . '</span>';
                                                 echo '</label>';
                                         }
@@ -1455,6 +1594,7 @@ final class WPCK_Admin {
                                 echo '</div>';
                                 echo '<p class="wpck-hint">' . esc_html__( 'Choose menus to hide for the selected roles. Menus are hidden for display only; direct URLs still require their normal capabilities. The list reflects menus available to your own account.', 'wp-corekit' ) . '</p>';
                         }
+                        echo '</div>';
                         echo '</fieldset>';
                         return;
                 }
@@ -1471,7 +1611,7 @@ final class WPCK_Admin {
 
                         echo '<fieldset class="wpck-field">';
                         echo '<legend class="wpck-field-label">' . esc_html( $label ) . '</legend>';
-                        echo '<div class="wpck-chips">';
+                        echo '<div class="wpck-field-control"><div class="wpck-chips">';
                         $locked_names = array();
                         foreach ( wp_roles()->get_names() as $role_slug => $role_name ) {
                                 $checked   = in_array( $role_slug, $chosen, true );
@@ -1480,7 +1620,7 @@ final class WPCK_Admin {
                                         $locked_names[] = $role_name;
                                 }
                                 echo '<label class="wpck-chip' . ( $checked ? ' is-checked' : '' ) . ( $is_locked ? ' is-locked' : '' ) . '">';
-                                echo '<input type="checkbox" name="' . esc_attr( WPCK_Settings::OPTION . '[' . $key . '][]' ) . '" value="' . esc_attr( $role_slug ) . '"' . checked( true, $checked, false ) . ( $is_locked ? ' disabled' : '' ) . ' data-zidan-checkbox data-variant="button">';
+                                echo '<input type="checkbox" name="' . esc_attr( WPCK_Settings::OPTION . '[' . $key . '][]' ) . '" value="' . esc_attr( $role_slug ) . '"' . checked( true, $checked, false ) . ( $is_locked ? ' disabled' : '' ) . '>';
                                 echo '<span>' . esc_html( $role_name ) . '</span>';
                                 echo '</label>';
 
@@ -1500,6 +1640,7 @@ final class WPCK_Admin {
                                 echo '<p class="wpck-hint">' . esc_html( sprintf( /* translators: 1: role names, 2: filter name */ __( '%1$s is left out on purpose: hiding menus from that role can lock you out of your own site. To include it, return true from the %2$s filter.', 'wp-corekit' ), implode( ', ', $locked_names ), $filter ) ) . '</p>';
                         }
 
+                        echo '</div>';
                         echo '</fieldset>';
                         return;
                 }
@@ -1508,8 +1649,10 @@ final class WPCK_Admin {
                 $max = isset( $field['max'] ) ? (int) $field['max'] : 100;
                 echo '<div class="wpck-field">';
                 echo '<label class="wpck-field-label" for="' . esc_attr( $key ) . '">' . esc_html( $label ) . '</label>';
+                echo '<div class="wpck-field-control">';
                 echo '<input type="number" class="wpck-number" id="' . esc_attr( $key ) . '" name="' . esc_attr( WPCK_Settings::OPTION . '[' . $key . ']' ) . '" value="' . esc_attr( (string) (int) $value ) . '" min="' . esc_attr( (string) $min ) . '" max="' . esc_attr( (string) $max ) . '" step="1" inputmode="numeric" data-zidan-input data-zidan-stepper="true">';
                 echo '<p class="wpck-hint">' . esc_html( sprintf( /* translators: 1: minimum, 2: maximum */ __( 'Allowed range: %1$d to %2$d.', 'wp-corekit' ), $min, $max ) ) . '</p>';
+                echo '</div>';
                 echo '</div>';
         }
 }

@@ -4,7 +4,7 @@ Tags: performance, comments, revisions, heartbeat, admin bar, xmlrpc, security, 
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.6.5
+Stable tag: 3.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,7 +20,7 @@ WP CoreKit is a small set of optional utilities. It is built for shared hosting:
 * No cron jobs, no external requests, no tracking. The optional activity log is the only module that creates a database table of its own, and it exists only while that module is on.
 * No CSS or JavaScript is added to the public site unless you enable CSS/JS snippets.
 
-The settings screen under Settings > WP CoreKit uses module cards, group anchors, live search, role chips and a sticky save bar. Since 3.4.0 every control on that screen and on Tools > Move content is rendered through a vendored, zero-dependency form library (ZidanForm 2.6.2, MIT) that ships inside the plugin — no CDN, no outbound HTTP. Selects become searchable listboxes, toggles become iOS-style switches, chip groups become pill buttons, textareas autogrow, number fields get a stepper and the import box becomes a dropzone. The native inputs stay in the DOM, so the Settings API, the nonce flow and the no-JS fallback all keep working. The screen is keyboard accessible and responsive down to 375px.
+The settings screen under Settings > WP CoreKit uses a light, wp-admin-native design: a sticky group sidebar with active counts, module cards with icon tiles and On/Off pills, live search, All / Active / Inactive filters and a sticky save bar. Every control on that screen and on Tools > Move content is rendered through a vendored, zero-dependency form library (ZidanForm 2.6.2, MIT) that ships inside the plugin — no CDN, no outbound HTTP. Selects become searchable listboxes, toggles become iOS-style switches, chip groups become pill buttons, textareas autogrow, number fields get a stepper and the import box becomes a dropzone. The native inputs stay in the DOM, so the Settings API, the nonce flow and the no-JS fallback all keep working. The screen is keyboard accessible and responsive down to 375px.
 
 Modules in this version:
 
@@ -81,6 +81,21 @@ WP CoreKit does not collect, send or store any data outside your site.
 * Deleting the plugin removes those options, the drag-order term meta, the lockout transients and the activity-log table. Posts, terms, comments, media and users are never touched.
 
 == Changelog ==
+
+= 3.7.0 =
+* Rebuilt the Settings and Info & Guide screens in a light, wp-admin-native design: sticky group sidebar with active counts, Expand all / Collapse all and a scroll highlight for the group in view.
+* New module cards with an icon tile, On/Off pill, right-aligned toggle, clear description, and a collapsible Details & options panel with Affects and Recovery rows.
+* Field layout fixed so ZidanForm inputs, selects, steppers, switches and native chip pickers line up in one column.
+* New Info & Guide page with a hero, live stat tiles, quick start steps, build rules, Tools screens, filters and constants, feature cards, options catalog and developer card.
+* Export / Import tab and the live save bar restyled to the same theme. Discard now resets the form, counts and Save button state.
+* Fixed the unsaved-changes guard blocking the Save button: the form now clears the guard on submit, so saving completes and reloads with the WordPress "Settings saved" notice.
+* Rewrote the Zidan bridge to target the vendor's real `.zs-*` classes and `--zs-*` tokens, and simplified the admin JS (one count updater, one toggle sync, simpler discard reset).
+* No settings keys were added or removed. The schema is still 75 keys over 39 modules.
+
+= 3.6.6 =
+* Fixed the menu export/import panel printing at the bottom of every wp-admin screen. It now prints once, on the menu management screen, and on the Dashboard only when the active theme registers no menu locations and WordPress refuses that screen.
+* Fixed the same panel also printing twice on the menu management screen (once in the page head, once in the footer); it now prints once, in the footer, below the menus table.
+* No settings keys were added or removed. The schema is still 75 keys over 39 modules.
 
 = 3.6.5 =
 * Plugin Info & Guide tab gained three catalogs: All features (every module grouped like the Settings tab, each with its live On/Off state and option count), Options & settings (every stored option with its type and the value saved right now), and a Developer card (name, email and GitHub). The catalogs are generated from the module registry, so they always match the Settings tab.
