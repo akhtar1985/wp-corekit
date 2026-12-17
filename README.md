@@ -4,7 +4,7 @@
 
 - **Requires:** WordPress 6.2+, PHP 7.4+
 - **License:** GPL-2.0-or-later
-- **Current version:** 3.6.5 (see [CHANGELOG.md](CHANGELOG.md))
+- **Current version:** 3.6.6 (see [CHANGELOG.md](CHANGELOG.md))
 
 ```text
 Activate → open Settings → WP CoreKit → enable only what you need.
@@ -59,13 +59,7 @@ The settings screen is a self-contained, SaaS-style shell that does not inherit 
 
 ## Documentation
 
-The `docs/` folder covers the full engineering history and internals:
-
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md) — how the loader, registry and modules fit together
-- [ADDING-A-MODULE.md](docs/ADDING-A-MODULE.md) — step-by-step guide to adding module #40
-- [SECURITY.md](docs/SECURITY.md) — threat model and hardening notes
-- [TESTING.md](docs/TESTING.md) — full manual test matrix
-- [ROADMAP.md](docs/ROADMAP.md), [LIST.md](docs/LIST.md) — tracked work and feature ledger
+Development and engineering documentation — the architecture guide, the module authoring guide, security notes, the manual test matrix, the roadmap and the feature ledger — lives on the separate [`wp-corekit-all`](https://github.com/akhtar1985/wp-corekit/tree/wp-corekit-all) branch, so this `main` branch stays plugin-only and every ZIP download stays clean.
 
 ## Changelog
 
