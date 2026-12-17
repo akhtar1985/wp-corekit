@@ -161,8 +161,8 @@
 						return row.done !== current.current[ index ].done;
 					} );
 				if ( changed ) {
-						current.current = next;
-						setRows( next );
+					current.current = next;
+					setRows( next );
 				}
 			}
 
@@ -210,11 +210,11 @@
 			}
 			return {
 				title: editor.getEditedPostAttribute( 'title' ) || '',
-					content: editor.getEditedPostAttribute( 'content' ) || '',
-					excerpt: editor.getEditedPostAttribute( 'excerpt' ) || '',
-					featured: editor.getEditedPostAttribute( 'featured_media' ) || 0,
-					categories: editor.getEditedPostAttribute( 'categories' ) || [],
-					tags: editor.getEditedPostAttribute( 'tags' ) || []
+				content: editor.getEditedPostAttribute( 'content' ) || '',
+				excerpt: editor.getEditedPostAttribute( 'excerpt' ) || '',
+				featured: editor.getEditedPostAttribute( 'featured_media' ) || 0,
+				categories: editor.getEditedPostAttribute( 'categories' ) || [],
+				tags: editor.getEditedPostAttribute( 'tags' ) || []
 			};
 		}, [] );
 
@@ -262,10 +262,10 @@
 			el( Checklist ),
 			el( AcfNote ),
 			data.duplicateUrl && components.Button ? el(
-					components.Button,
-					{ variant: 'secondary', href: data.duplicateUrl },
-					string( 'duplicate' )
-				) : null
+				components.Button,
+				{ variant: 'secondary', href: data.duplicateUrl },
+				string( 'duplicate' )
+			) : null
 		);
 	}
 
