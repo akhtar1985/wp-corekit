@@ -61,17 +61,22 @@ final class WPCK_Module_Menu_Transfer {
                 add_action( 'admin_print_scripts-nav-menus.php', array( __CLASS__, 'inject_links' ) );
                 // WordPress refuses nav-menus.php outright when the theme says it has no
                 // menus, and a site without menus is the one that needs an import most,
-                // so the box is printed in the footer of every admin screen as well.
+                // so the box also prints in the admin footer - on the Dashboard only,
+                // the one screen every admin sees, never on every screen.
                 add_action( 'admin_print_footer_scripts', array( __CLASS__, 'inject_links' ) );
         }
 
         /**
          * Adds the Export link and the Import box to the menu management screens.
          *
-         * On nav-menus.php the Export link is printed next to core's delete
-         * control, the same place the duplicate module puts its button. The box is
-         * printed on that screen too, and on every other admin screen, because
-         * nav-menus.php is refused when the theme does not register menus.
+         * On nav-menus.php the Export link script is printed in the page head; it
+         * places the Export link next to core's delete control, the same place the
+         * duplicate module puts its button. The admin footer hook prints the import
+         * box once: on the menu management screen itself, and - when the theme
+         * registers no menu locations and WordPress refuses nav-menus.php - on the
+         * Dashboard, the one screen every admin opens. No other admin screen prints
+         * anything: showing the box at the bottom of every page read as broken
+         * output rather than a fallback.
          *
          * @return void
          */
@@ -80,14 +85,38 @@ final class WPCK_Module_Menu_Transfer {
                         return;
                 }
 
-                // Suppress the footer import box on the plugin's own settings page:
-                // the Export / Import tab there renders the settings export/import panel,
+                // Suppress the import box on the plugin's own settings page: the
+                // Export / Import tab there renders the settings export/import panel,
                 // and this menu-transfer box would overlap it with unscoped styling.
                 $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
                 if ( $screen && 'settings_page_wp-corekit' === $screen->id ) {
                         return;
                 }
 
+                if ( 'admin_print_scripts-nav-menus.php' === current_filter() ) {
+                        self::print_export_link_script();
+                        return;
+                }
+
+                // admin_print_footer_scripts: the import box, once. The menu screen
+                // always gets it; the Dashboard gets it only as the fallback entry
+                // point when the theme registers no menu locations and WordPress
+                // refuses the menu screen outright.
+                $is_nav_menus = $screen && 'nav-menus' === $screen->id;
+                $is_fallback  = $screen && 'dashboard' === $screen->id && ! current_theme_supports( 'menus' );
+                if ( ! $is_nav_menus && ! $is_fallback ) {
+                        return;
+                }
+                self::render_import_box();
+        }
+
+        /**
+         * Prints the inline script that places the Export link next to core's
+         * delete control on the menu management screen.
+         *
+         * @return void
+         */
+        private static function print_export_link_script() {
                 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen parameter; no state is changed here.
                 $menu_id = isset( $_GET['menu'] ) ? absint( wp_unslash( $_GET['menu'] ) ) : 0;
                 $export  = '';
@@ -122,7 +151,6 @@ final class WPCK_Module_Menu_Transfer {
                 }());
                 </script>
                 <?php
-                self::render_import_box();
         }
 
         /**
