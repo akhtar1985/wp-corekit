@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       WP CoreKit
  * Description:       Optional, lightweight WordPress utilities. Every feature is OFF by default.
- * Version:           3.6.6
+ * Version:           3.7.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Akhtar Ali Shekh
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
         exit;
 }
 
-define( 'WPCK_VERSION', '3.6.6' );
+define( 'WPCK_VERSION', '3.7.0' );
 define( 'WPCK_FILE', __FILE__ );
 define( 'WPCK_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPCK_BASENAME', plugin_basename( __FILE__ ) );

@@ -2,6 +2,35 @@
 
 > **These entries are historical.** Each one records what was tested on its own date, including the limits of that day. Where an entry says something could not be tested because there was "no administrator login", later work superseded it; those lines now name the `docs/TESTING.md` section that replaced the limit. The current state of any item is in `docs/GAP-SHORTLIST.md`, and the current evidence is in `docs/TESTING.md`.
 
+## 3.7.0 (2026-12-17)
+
+Rebuilt the Settings and Info & Guide screens in a light, wp-admin-native style. No settings keys were added or removed; the schema is still 75 keys over 39 modules.
+
+- New light theme that matches wp-admin, with page background and full-width layout on the plugin screen.
+- Sticky group sidebar with active counts, Expand all / Collapse all, and a scroll highlight for the group in view.
+- New module cards: icon tile, On/Off pill, right-aligned toggle, clear description, and a collapsible Details & options panel with Affects and Recovery rows.
+- Field layout fixed so ZidanForm inputs, selects, steppers, switches and native chip pickers line up in one column.
+- New Info & Guide page with hero, live stat tiles, quick start, build rules, tools screens, filters and constants, feature cards, options catalog and developer card.
+- Export / Import tab and the live save bar restyled to the same theme.
+- Fixed the unsaved-changes guard blocking the Save button: the form now clears the guard on submit, so saving completes and reloads with the WordPress "Settings saved" notice.
+- Cleaned up the redesign: removed unused markup classes and CSS rules, rewrote the Zidan bridge to target the vendor's real `.zs-*` classes and `--zs-*` tokens, and simplified the admin JS (one count updater, one toggle sync, simpler discard reset).
+- Tested on WordPress 7.2 with PHP 8.2.29 in a signed-in browser: toggle, Discard, Save, reload persistence and restore were driven through the real screen, and the counts, save bar and Save button state updated correctly.
+
+## 3.6.6 (2026-12-17)
+
+Stops the menu transfer import box from printing at the bottom of every wp-admin screen — the owner's site showed the panel (and the no-menu-locations note) under every page.
+
+### Menu transfer footer box — scoped
+
+- The module hooked one renderer onto both `admin_print_scripts-nav-menus.php` and the generic `admin_print_footer_scripts`. The footer hook fired on every admin screen, so the import box (its heading, description and the "this theme does not register menu locations" note) appeared at the bottom of every page: Dashboard, Posts, Settings, everywhere. It also printed a second copy inside the page head on nav-menus.php, which browsers hoisted to the top of the body.
+- `inject_links()` now branches on `current_filter()`: the head hook prints only the Export-link script; the footer hook prints the import box on the menu screen itself, and — when the theme registers no menu locations and WordPress refuses nav-menus.php — on the Dashboard, the one screen every admin opens. No other screen prints anything.
+- The Export-link script moved into a private helper, `print_export_link_script()`; its body is unchanged. Both hooks are still registered, so the runtime-hook selfcheck is unaffected.
+- The settings-page suppression from 3.6.1 (overlap with the Export / Import tab) is preserved.
+
+### Versions
+
+- `WPCK_VERSION` and the plugin header: 3.6.6. readme.txt stable tag: 3.6.6. No settings keys were added or removed; the schema is still 75 keys over 39 modules.
+
 ## 3.6.5 (2026-12-16)
 
 Fills out the Plugin Info & Guide tab, adds the developer identity, and fixes accordion padding on the settings page.

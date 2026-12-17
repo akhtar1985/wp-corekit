@@ -4,7 +4,7 @@
 
 - **Requires:** WordPress 6.2+, PHP 7.4+
 - **License:** GPL-2.0-or-later
-- **Current version:** 3.6.6 (see [CHANGELOG.md](CHANGELOG.md))
+- **Current version:** 3.7.0 (see [CHANGELOG.md](CHANGELOG.md))
 
 ```text
 Activate → open Settings → WP CoreKit → enable only what you need.
@@ -51,7 +51,7 @@ Every module can also be exported/imported individually (JSON), so you can move 
 
 ## The admin UI
 
-The settings screen is a self-contained, SaaS-style shell that does not inherit wp-admin CSS: card-based modules with toggle switches, live search and Active/Inactive filters, accordions per module, an Export/Import tab with per-module selection, and a Plugin Info & Guide tab. Dark-mode tokens are built in, and all interactive controls are keyboard accessible.
+The settings screen uses a light, wp-admin-native design: a sticky group sidebar with active counts, module cards with icon tiles and On/Off pills, live search and All / Active / Inactive filters, a collapsible Details & options panel per module, an Export/Import tab with per-module selection, and a Plugin Info & Guide tab with live stats, feature cards and an options catalog. All interactive controls are keyboard accessible and the layout is responsive down to 375px.
 
 ## Self-check
 

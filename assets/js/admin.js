@@ -1,10 +1,10 @@
 /**
- * WP CoreKit — Modern Admin Shell interactions.
+ * WP CoreKit — Admin UI interactions.
  *
  * Tab switching with URL hash persistence, unsaved-changes indicator,
- * accordion sync, and ZidanSelect init on every .wpck-select element.
- * Zero jQuery. Progressive enhancement: without this file the form still
- * saves (the first tab is active by default and every control is native).
+ * live counts, sidebar tools, search and filters. Zero jQuery.
+ * Progressive enhancement: without this file the form still saves (the
+ * first tab is active by default and every control is native).
  */
 (function () {
         'use strict';
@@ -23,12 +23,85 @@
                         return;
                 }
 
-                shell.classList.add('wpck-js');
-
                 initTabs(shell);
                 initSaveIndicator(shell);
                 initFilters(shell);
-                initZidanSelect(shell);
+                initSideTools(shell);
+                initScrollSpy(shell);
+        }
+
+        /* --- Sidebar: expand / collapse all + chip state --- */
+
+        function initSideTools(shell) {
+                var expand = shell.querySelector('.wpck-expand-all');
+                var collapse = shell.querySelector('.wpck-collapse-all');
+
+                if (expand) {
+                        expand.addEventListener('click', function () {
+                                shell.querySelectorAll('.wpck-module-card .wpck-accordion').forEach(function (el) {
+                                        el.setAttribute('open', '');
+                                });
+                        });
+                }
+
+                if (collapse) {
+                        collapse.addEventListener('click', function () {
+                                shell.querySelectorAll('.wpck-module-card .wpck-accordion').forEach(function (el) {
+                                        el.removeAttribute('open');
+                                });
+                        });
+                }
+
+                var form = shell.querySelector('#wpck-settings-form');
+                if (!form) {
+                        return;
+                }
+
+                // Chip checkboxes are native; keep the visual state in sync.
+                form.addEventListener('change', function (e) {
+                        if (e.target && e.target.closest && e.target.closest('.wpck-chip')) {
+                                syncToggles(shell);
+                        }
+                });
+        }
+
+        /* --- Sidebar: highlight the group in view --- */
+
+        function initScrollSpy(shell) {
+                var links = Array.prototype.slice.call(shell.querySelectorAll('.wpck-side-link'));
+                var groups = Array.prototype.slice.call(shell.querySelectorAll('.wpck-group'));
+                if (!links.length || !groups.length) {
+                        return;
+                }
+
+                function setCurrent(key) {
+                        links.forEach(function (link) {
+                                link.classList.toggle('is-current', link.getAttribute('data-group-link') === key);
+                        });
+                }
+
+                links.forEach(function (link) {
+                        link.addEventListener('click', function () {
+                                setCurrent(link.getAttribute('data-group-link'));
+                        });
+                });
+
+                if (!('IntersectionObserver' in window)) {
+                        setCurrent(links[0].getAttribute('data-group-link'));
+                        return;
+                }
+
+                var observer = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                                if (entry.isIntersecting) {
+                                        setCurrent(entry.target.getAttribute('data-group'));
+                                }
+                        });
+                }, { rootMargin: '-120px 0px -65% 0px', threshold: 0 });
+
+                groups.forEach(function (group) {
+                        observer.observe(group);
+                });
         }
 
         /* --- Tab switching with URL hash persistence --- */
@@ -45,8 +118,7 @@
                         var found = false;
 
                         pills.forEach(function (pill) {
-                                var isActive = pill.getAttribute('href') === '#' + target;
-                                pill.classList.toggle('is-active', isActive);
+                                pill.classList.toggle('is-active', pill.getAttribute('href') === '#' + target);
                         });
 
                         panels.forEach(function (panel) {
@@ -57,11 +129,9 @@
                                 }
                         });
 
-                        if (!found && panels.length) {
+                        if (!found) {
                                 panels[0].classList.add('is-active');
-                                if (pills.length) {
-                                        pills[0].classList.add('is-active');
-                                }
+                                pills[0].classList.add('is-active');
                         }
                 }
 
@@ -95,6 +165,7 @@
                 var saveText = shell.querySelector('.wpck-save-text');
                 var savebar = shell.querySelector('.wpck-savebar');
                 var dirty = false;
+                var resetting = false;
 
                 if (!form) {
                         return;
@@ -121,6 +192,7 @@
                         dirty = false;
                         if (saveCta) {
                                 saveCta.classList.remove('is-dirty');
+                                saveCta.setAttribute('disabled', 'disabled');
                         }
                         if (savebar) {
                                 savebar.classList.remove('is-dirty');
@@ -130,28 +202,24 @@
                         }
                 }
 
-                // The save CTA starts disabled and wakes on the first change.
-                if (saveCta) {
-                        saveCta.setAttribute('disabled', 'disabled');
-                }
-
                 form.addEventListener('change', function (e) {
-                        if (e.target && form.contains(e.target)) {
+                        if (!resetting && e.target && form.contains(e.target)) {
                                 setDirty();
                         }
                 });
 
                 form.addEventListener('input', function (e) {
-                        if (e.target && e.target.matches && e.target.matches('input, select, textarea') && form.contains(e.target)) {
+                        if (!resetting && e.target && e.target.matches && e.target.matches('input, select, textarea') && form.contains(e.target)) {
                                 setDirty();
                         }
                 });
 
                 form.addEventListener('submit', function () {
+                        // The form is being saved, so do not warn about leaving the page.
+                        dirty = false;
                         if (saveText) {
                                 saveText.textContent = saveText.getAttribute('data-saving') || 'Saving…';
                         }
-                        // dirty stays true until the page reloads with the saved state.
                 });
 
                 // Warn before navigating away with unsaved changes.
@@ -162,39 +230,74 @@
                         }
                 });
 
-                // The discard button (if present) resets the form.
+                // The discard button resets the form and ignores change events from the reset.
                 var discard = shell.querySelector('.wpck-discard');
                 if (discard) {
                         discard.addEventListener('click', function () {
+                                resetting = true;
                                 form.reset();
-                                syncToggles(shell);
-                                clearDirty();
+                                window.setTimeout(function () {
+                                        resetting = false;
+                                        syncToggles(shell);
+                                        updateCounts(shell);
+                                        clearDirty();
+                                }, 0);
                         });
                 }
 
-                // Sync toggle visual state on load + after reset.
                 syncToggles(shell);
-
-                // If the page loaded with a "settings saved" notice, clear dirty.
-                if (shell.querySelector('.notice.notice-success')) {
-                        clearDirty();
-                } else {
-                        clearDirty();
-                }
+                clearDirty();
         }
+
+        /* --- Live counts: header, sidebar groups and filter pills --- */
+
+        function updateCounts(shell) {
+                var cards = shell.querySelectorAll('.wpck-module-card');
+                var total = cards.length;
+                var on = shell.querySelectorAll('.wpck-module-card.is-on').length;
+
+                var top = shell.querySelector('#wpck-active-count');
+                if (top) {
+                        top.textContent = String(on);
+                }
+
+                shell.querySelectorAll('.wpck-group').forEach(function (group) {
+                        var key = group.getAttribute('data-group');
+                        var link = shell.querySelector('.wpck-side-link[data-group-link="' + key + '"]');
+                        var count = link ? link.querySelector('.wpck-side-count') : null;
+                        if (count) {
+                                count.textContent = group.querySelectorAll('.wpck-module-card.is-on').length + '/' + group.querySelectorAll('.wpck-module-card').length;
+                        }
+                });
+
+                var allEl = shell.querySelector('#wpck-count-all');
+                var onEl = shell.querySelector('#wpck-count-on');
+                var offEl = shell.querySelector('#wpck-count-off');
+                if (allEl) { allEl.textContent = String(total); }
+                if (onEl) { onEl.textContent = String(on); }
+                if (offEl) { offEl.textContent = String(total - on); }
+        }
+
+        /* --- Sync card, state pill, status dot and chip visuals --- */
 
         function syncToggles(shell) {
                 shell.querySelectorAll('.wpck-toggle-input').forEach(function (input) {
                         var card = input.closest('.wpck-module-card');
-                        var state = card ? card.querySelector('.wpck-toggle-state') : null;
-                        if (card) {
-                                card.classList.toggle('is-on', input.checked);
+                        if (!card) {
+                                return;
                         }
+                        card.classList.toggle('is-on', input.checked);
+
+                        var state = card.querySelector('.wpck-toggle-state');
                         if (state) {
-                                var root = shell;
                                 state.textContent = input.checked
-                                        ? (root.getAttribute('data-on') || 'On')
-                                        : (root.getAttribute('data-off') || 'Off');
+                                        ? (shell.getAttribute('data-on') || 'On')
+                                        : (shell.getAttribute('data-off') || 'Off');
+                        }
+
+                        var dot = card.querySelector('.wpck-status-dot');
+                        if (dot) {
+                                dot.classList.toggle('is-on', input.checked);
                         }
                 });
 
@@ -202,15 +305,6 @@
                         var chip = input.closest('.wpck-chip');
                         if (chip) {
                                 chip.classList.toggle('is-checked', input.checked);
-                        }
-                });
-
-                // Sync the status dot on each module card title.
-                shell.querySelectorAll('.wpck-module-toggle').forEach(function (input) {
-                        var card = input.closest('.wpck-module-card');
-                        var dot = card ? card.querySelector('.wpck-status-dot') : null;
-                        if (dot) {
-                                dot.classList.toggle('is-on', input.checked);
                         }
                 });
         }
@@ -237,8 +331,7 @@
                         var shown = 0;
                         var total = 0;
 
-                        var cards = shell.querySelectorAll('.wpck-module-card');
-                        cards.forEach(function (card) {
+                        shell.querySelectorAll('.wpck-module-card').forEach(function (card) {
                                 total++;
                                 var isOn = card.classList.contains('is-on');
                                 var matchesFilter = currentFilter === 'all'
@@ -259,7 +352,7 @@
                                 }
                         });
 
-                        // Update group visibility + counts.
+                        // Update group visibility.
                         shell.querySelectorAll('.wpck-group').forEach(function (group) {
                                 var visibleCards = group.querySelectorAll('.wpck-module-card:not([style*="display: none"])');
                                 group.style.display = visibleCards.length === 0 ? 'none' : '';
@@ -318,18 +411,11 @@
                         });
                 }
 
-                // Re-run filters after a toggle change (so the Active/Inactive counts stay honest).
+                // A module toggle changes the Active/Inactive counts and the visible list.
                 shell.addEventListener('change', function (e) {
                         if (e.target && e.target.classList && e.target.classList.contains('wpck-module-toggle')) {
-                                // Update the counts in the filter pills.
-                                var allCards = shell.querySelectorAll('.wpck-module-card');
-                                var onCards = shell.querySelectorAll('.wpck-module-card.is-on');
-                                var allEl = shell.querySelector('#wpck-count-all');
-                                var onEl = shell.querySelector('#wpck-count-on');
-                                var offEl = shell.querySelector('#wpck-count-off');
-                                if (allEl) { allEl.textContent = String(allCards.length); }
-                                if (onEl) { onEl.textContent = String(onCards.length); }
-                                if (offEl) { offEl.textContent = String(allCards.length - onCards.length); }
+                                syncToggles(shell);
+                                updateCounts(shell);
                                 applyFilters();
                         }
                 });
@@ -348,23 +434,6 @@
                 });
 
                 applyFilters();
-        }
-
-        /* --- ZidanSelect init on .wpck-select --- */
-
-        function initZidanSelect(shell) {
-                if (!window.ZidanForm || 'function' !== typeof window.initZidanForms) {
-                        return;
-                }
-                try {
-                        // Init the whole shell so every .wpck-select and data-zidan-* control
-                        // is enhanced in one pass. Idempotent on already-enhanced elements.
-                        window.initZidanForms(shell);
-                } catch (err) {
-                        if (window.console && 'function' === typeof window.console.warn) {
-                                window.console.warn('ZidanSelect init failed; native form still works.', err);
-                        }
-                }
         }
 
         ready(init);
