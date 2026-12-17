@@ -150,7 +150,7 @@ final class WPCK_Module_Export_Import {
                                                 <input type="hidden" name="wpck_step" value="preview">
                                                 <div class="wpck-ei-field">
                                                         <label for="wpck_import_file"><?php esc_html_e( 'Settings file', 'wp-corekit' ); ?></label>
-                                                        <input type="file" name="wpck_import_file" id="wpck_import_file" accept=".json,application/json" required data-zidan-file data-variant="dropzone" data-zidan-max-size="<?php echo esc_attr( (string) self::MAX_IMPORT_SIZE ); ?>" data-zidan-text-drop="<?php esc_attr_e( 'Drop a .json export here, or click to choose one', 'wp-corekit' ); ?>" data-zidan-text-hint="<?php esc_attr_e( 'Up to 1 MB. The file is read once for a preview and nothing is written until you confirm.', 'wp-corekit' ); ?>">
+                                                        <input type="file" name="wpck_import_file" id="wpck_import_file" accept=".json" required data-zidan-file data-variant="dropzone" data-zidan-max-size="<?php echo esc_attr( (string) self::MAX_IMPORT_SIZE ); ?>" data-zidan-title="<?php esc_attr_e( 'Choose a file', 'wp-corekit' ); ?>" data-zidan-drop-hint="<?php esc_attr_e( 'or drop it here', 'wp-corekit' ); ?>">
                                                 </div>
                                                 <div class="wpck-ei-actions">
                                                         <button type="submit" class="wpck-btn"><?php esc_html_e( 'Read file', 'wp-corekit' ); ?></button>

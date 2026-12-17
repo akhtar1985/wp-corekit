@@ -14,7 +14,11 @@ Rebuilt the Settings and Info & Guide screens in a light, wp-admin-native style.
 - Export / Import tab and the live save bar restyled to the same theme.
 - Fixed the unsaved-changes guard blocking the Save button: the form now clears the guard on submit, so saving completes and reloads with the WordPress "Settings saved" notice.
 - Cleaned up the redesign: removed unused markup classes and CSS rules, rewrote the Zidan bridge to target the vendor's real `.zs-*` classes and `--zs-*` tokens, and simplified the admin JS (one count updater, one toggle sync, simpler discard reset).
-- Tested on WordPress 7.2 with PHP 8.2.29 in a signed-in browser: toggle, Discard, Save, reload persistence and restore were driven through the real screen, and the counts, save bar and Save button state updated correctly.
+- Desktop and mobile review pass on the Settings, Export / Import and Info & Guide tabs: the header Save button now hides on the Export / Import and Info & Guide tabs and on narrow screens, where the sticky save bar carries Save and Discard.
+- Mobile tabs compacted to fit one row at 375px, and the Info & Guide stat tiles now use a 2×2 grid on small screens.
+- Fixed the Import dropzone layout and labels: the vendor title and hint attributes are now used, the accept filter is `.json`, and the file label rule no longer overrides the dropzone.
+- Replaced the missing `dashicons-import` icon with `dashicons-migrate` on the Move content card and the Info & Guide tools list.
+- Tested on WordPress 7.2 with PHP 8.2.29 in a signed-in browser: toggle, Discard, Save, reload persistence and restore were driven through the real screen, and the counts, save bar and Save button state updated correctly. Re-checked the three tabs at 1440×900 and 390×844 with no horizontal overflow and no console errors.
 
 ## 3.6.6 (2026-12-17)
 

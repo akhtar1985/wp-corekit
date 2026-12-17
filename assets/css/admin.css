@@ -281,6 +281,10 @@ body.wpck-admin-page .wpck-admin-shell .wp-header-end {
         flex-shrink: 0;
 }
 
+.wpck-admin-shell:not(.wpck-tab-settings) .wpck-shell-actions {
+        display: none;
+}
+
 .wpck-admin-shell .wpck-active-chip {
         display: inline-flex;
         align-items: center;
@@ -1373,7 +1377,7 @@ body.wpck-admin-page .wpck-admin-shell .wp-header-end {
         margin-bottom: 16px;
 }
 
-.wpck-admin-shell .wpck-ei-field label {
+.wpck-admin-shell .wpck-ei-field > label {
         display: block;
         font-size: 12.5px;
         font-weight: 600;
@@ -2153,16 +2157,32 @@ body.wpck-admin-page .wpck-admin-shell .wp-header-end {
         }
 
         .wpck-admin-shell .wpck-shell-actions {
-                margin-left: auto;
-        }
-
-        .wpck-admin-shell .wpck-active-chip {
                 display: none;
         }
 
         .wpck-admin-shell .wpck-shell-nav {
                 justify-content: flex-start;
+                gap: 0;
+                padding: 3px;
+                max-width: 100%;
                 overflow-x: auto;
+                scrollbar-width: none;
+        }
+
+        .wpck-admin-shell .wpck-shell-nav::-webkit-scrollbar {
+                display: none;
+        }
+
+        .wpck-admin-shell .wpck-nav-pill {
+                gap: 4px;
+                padding: 6px 8px;
+                font-size: 12.5px;
+        }
+
+        .wpck-admin-shell .wpck-nav-pill .dashicons {
+                font-size: 14px;
+                width: 14px;
+                height: 14px;
         }
 
         .wpck-admin-shell .wpck-shell-main {
@@ -2233,7 +2253,16 @@ body.wpck-admin-page .wpck-admin-shell .wp-header-end {
         }
 
         .wpck-admin-shell .wpck-stat-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+        }
+
+        .wpck-admin-shell .wpck-stat-card {
+                padding: 14px;
+        }
+
+        .wpck-admin-shell .wpck-stat-card strong {
+                font-size: 22px;
         }
 
         .wpck-admin-shell .wpck-info-hero {

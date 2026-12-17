@@ -158,7 +158,7 @@ final class WPCK_Admin {
 
                 self::enqueue_zidan();
 
-                $asset_version = WPCK_VERSION . '.3';
+                $asset_version = WPCK_VERSION . '.4';
 
                 wp_enqueue_style(
                         'wpck-admin',
@@ -632,7 +632,7 @@ final class WPCK_Admin {
                         ),
                         'content_transfer'            => array(
                                 'group'    => 'tools',
-                                'icon'     => 'dashicons-import',
+                                'icon'     => 'dashicons-migrate',
                                 'title'    => __( 'Move one post or page as a file', 'wp-corekit' ),
                                 'desc'     => __( 'Adds an "Export (JSON)" action to the post, page and public type rows you can edit, and a screen under Tools that exports a chosen item and reads a file back. The file carries the title, content, excerpt, slug, discussion settings, the custom fields a policy allows and the terms that exist on the receiving site. An import never edits or deletes anything that is already here: it shows what the file holds, then creates a draft you publish yourself.', 'wp-corekit' ),
                                 'affects'  => __( 'The row actions of editable post types, one screen under Tools, one draft per import and one user transient while a file waits for confirmation.', 'wp-corekit' ),
@@ -1048,7 +1048,7 @@ final class WPCK_Admin {
                 echo '<ul class="wpck-tool-list">';
                 $tools = array(
                         array( 'dashicons-list-view', __( 'Tools > Activity log', 'wp-corekit' ), __( 'Readable and clearable log with ten event types, retention, row cap, privacy exporter and eraser.', 'wp-corekit' ) ),
-                        array( 'dashicons-import', __( 'Tools > Move content', 'wp-corekit' ), __( 'Move one post or page between sites as a JSON file. Import creates a draft and can be undone for six hours.', 'wp-corekit' ) ),
+                        array( 'dashicons-migrate', __( 'Tools > Move content', 'wp-corekit' ), __( 'Move one post or page between sites as a JSON file. Import creates a draft and can be undone for six hours.', 'wp-corekit' ) ),
                         array( 'dashicons-editor-ol', __( 'Tools > Sort Order', 'wp-corekit' ), __( 'Drag-and-drop ordering for pages, custom post types and taxonomies.', 'wp-corekit' ) ),
                         array( 'dashicons-search', __( 'Tools > Where is this used', 'wp-corekit' ), __( 'Answers which menus, posts and ACF fields use an item.', 'wp-corekit' ) ),
                 );

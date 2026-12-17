@@ -90,6 +90,7 @@ WP CoreKit does not collect, send or store any data outside your site.
 * Export / Import tab and the live save bar restyled to the same theme. Discard now resets the form, counts and Save button state.
 * Fixed the unsaved-changes guard blocking the Save button: the form now clears the guard on submit, so saving completes and reloads with the WordPress "Settings saved" notice.
 * Rewrote the Zidan bridge to target the vendor's real `.zs-*` classes and `--zs-*` tokens, and simplified the admin JS (one count updater, one toggle sync, simpler discard reset).
+* Desktop and mobile review pass: the header Save button shows only on the Settings tab and hides on narrow screens, the mobile tabs fit one row at 375px, the Info & Guide stat tiles use a 2×2 grid on small screens, the import dropzone text and layout are fixed, and the Move content icon uses a valid Dashicons glyph.
 * No settings keys were added or removed. The schema is still 75 keys over 39 modules.
 
 = 3.6.6 =

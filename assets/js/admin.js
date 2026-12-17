@@ -130,9 +130,12 @@
                         });
 
                         if (!found) {
+                                target = panels[0].id;
                                 panels[0].classList.add('is-active');
                                 pills[0].classList.add('is-active');
                         }
+
+                        shell.classList.toggle('wpck-tab-settings', target === 'tab-settings');
                 }
 
                 // On load: read the hash.
