@@ -1,0 +1,209 @@
+/*
+ * zidan-bridge.css — maps the vendored ZidanForm controls onto the
+ * WP CoreKit admin palette and the wp-admin chrome.
+ *
+ * Load order is: dashicons → plugin-core.css → plugin-theme.css →
+ * admin.css → THIS file. The bridge runs last so its token overrides
+ * win over the upstream presets without an !important fight.
+ *
+ * The bridge only retunes colour, density, z-index and font; it does
+ * not rebuild the control markup. ZidanForm keeps the real input in
+ * the DOM at 1×1 px, so FormData, form.reset(), the Settings API
+ * nonce and the dirty-tracking in admin.js all keep working.
+ */
+
+.wpck-admin-shell,
+.wpck-content-transfer {
+        /* Re-pin ZidanForm's design tokens to the wp-admin palette the
+           settings screen already uses. These names are the ones
+           plugin-theme.css reads; if a future release renames them, this
+           block is the only place that needs to follow. */
+        --zidan-primary: var(--wpck-accent, #93b4e0);
+        --zidan-primary-hover: #a8c3ea;
+        --zidan-primary-press: #b8cdef;
+        --zidan-surface: var(--wpck-surface, #1e1e2e);
+        --zidan-surface-alt: var(--wpck-alt, #181825);
+        --zidan-border: var(--wpck-border, #313244);
+        --zidan-text: var(--wpck-text, #cdd6f4);
+        --zidan-muted: var(--wpck-muted, #a6adc8);
+        --zidan-ok: var(--wpck-ok, #a3d9b1);
+        --zidan-danger: var(--wpck-warn, #e8a0a8);
+        --zidan-radius: var(--wpck-radius, 8px);
+        --zidan-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+        --zidan-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        --zidan-font-size: 13px;
+        --zidan-line-height: 1.55;
+        --zidan-transition: 0.12s ease-in-out;
+        --zidan-shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.04);
+        --zidan-shadow-md: 0 2px 6px rgba(0, 0, 0, 0.08);
+        --zidan-shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+/* The dropdown panel needs to clear the sticky save bar (z-index: 10) and
+   sit below the wp-admin menu bar (z-index: 9990) but above page content. */
+.wpck-admin-shell .zidan-panel,
+.wpck-content-transfer .zidan-panel {
+        z-index: 100;
+}
+
+/* --- Select ------------------------------------------------------------- */
+
+.wpck-admin-shell .zidan-select,
+.wpck-content-transfer .zidan-select {
+        min-height: 36px;
+        font-size: var(--zidan-font-size);
+}
+
+/* The single-line select on the settings screen should not exceed the field
+   column. The grid in admin.css already caps .wpck-field select at 100%. */
+.wpck-admin-shell .wpck-field .zidan-select {
+        max-width: 100%;
+}
+
+/* --- Checkbox / switch -------------------------------------------------- */
+
+/* The module toggle is rendered as a ZidanForm switch (variant=ios). The
+   existing .wpck-state span keeps the ON/OFF text, so the switch itself
+   carries no label. */
+.wpck-admin-shell .wpck-field-bool .zidan-switch {
+        min-height: 20px;
+}
+
+/* Chip groups (post_types, taxonomies, roles, menus) use the button variant.
+   The bridge keeps the existing is-checked / is-locked state classes that
+   admin.js and the roles renderer rely on, and maps them onto the zidan
+   button-chrome so the look is consistent. */
+.wpck-admin-shell .wpck-chips .zidan-checkbox {
+        min-height: 36px;
+        padding: 4px 12px;
+        border-radius: 16px;
+        font-size: var(--zidan-font-size);
+}
+
+.wpck-admin-shell .wpck-chip.is-checked .zidan-checkbox,
+.wpck-admin-shell .wpck-chip.is-checked {
+        border-color: var(--zidan-primary);
+        background: var(--wpck-accent-soft, rgba(147, 180, 224, 0.12));
+        color: var(--zidan-primary-press);
+}
+
+.wpck-admin-shell .wpck-chip.is-locked .zidan-checkbox,
+.wpck-admin-shell .wpck-chip.is-locked {
+        border-style: dashed;
+        background: var(--wpck-alt-2, #11111b);
+        color: var(--zidan-muted);
+        cursor: not-allowed;
+        opacity: 0.75;
+}
+
+.wpck-admin-shell .wpck-chip:focus-within .zidan-checkbox,
+.wpck-admin-shell .wpck-chip:focus-within {
+        outline: 2px solid var(--zidan-primary);
+        outline-offset: 1px;
+}
+
+/* --- File upload (Tools > Move content) --------------------------------- */
+
+.wpck-content-transfer .zidan-file {
+        max-width: 640px;
+}
+
+.wpck-content-transfer .zidan-file--dropzone {
+        min-height: 120px;
+        border: 1px dashed var(--zidan-border);
+        border-radius: var(--zidan-radius);
+        background: var(--zidan-surface-alt);
+        transition: border-color var(--zidan-transition),
+                background-color var(--zidan-transition);
+}
+
+.wpck-content-transfer .zidan-file--dropzone.is-dragover {
+        border-color: var(--zidan-primary);
+        background: #f0f6fc;
+}
+
+.wpck-content-transfer .zidan-file__hint {
+        font-size: 12px;
+        color: var(--zidan-muted);
+}
+
+/* --- Text / textarea / number ------------------------------------------- */
+
+.wpck-admin-shell .zidan-input,
+.wpck-admin-shell .zidan-textarea {
+        font-size: var(--zidan-font-size);
+        line-height: var(--zidan-line-height);
+}
+
+.wpck-admin-shell .wpck-field .zidan-input--regular,
+.wpck-admin-shell .wpck-field .zidan-input {
+        max-width: 100%;
+}
+
+.wpck-admin-shell .zidan-textarea {
+        font-family: var(--zidan-font-mono);
+        font-size: 12px;
+}
+
+/* The number stepper on revision/heartbeat fields should stay narrow. */
+.wpck-admin-shell .wpck-field .zidan-input--number {
+        max-width: 120px;
+}
+
+/* --- Validation state sync ---------------------------------------------- */
+
+/* ZidanForm mirrors aria-invalid onto the wrapper. The existing error-text
+   colour comes from admin.css (.wpck-field input[aria-invalid="true"]). The
+   bridge adds the wrapper ring so a zidan-styled input also paints the
+   invalid border. */
+.wpck-admin-shell .zidan-input[aria-invalid="true"],
+.wpck-admin-shell .zidan-textarea[aria-invalid="true"],
+.wpck-admin-shell .zidan-select[aria-invalid="true"] {
+        border-color: #b32d2e;
+        box-shadow: 0 0 0 1px #b32d2e;
+}
+
+/* --- Reduced motion ----------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+        .wpck-admin-shell .zidan-select,
+        .wpck-admin-shell .zidan-checkbox,
+        .wpck-admin-shell .zidan-switch,
+        .wpck-admin-shell .zidan-file,
+        .wpck-admin-shell .zidan-input,
+        .wpck-admin-shell .zidan-textarea,
+        .wpck-content-transfer .zidan-file {
+                transition: none !important;
+        }
+}
+
+/* --- Dropdown scrollbar --------------------------------------------------- */
+
+/* The vendored theme paints a gradient on the opt-in "fancy" dropdown
+   scrollbar thumb. This UI uses soft solids only, so the bridge flattens it
+   to a quiet border-coloured bar (background-color is kept from the theme;
+   only the gradient layer is removed). */
+.wpck-admin-shell .zs-root[data-zs-scrollbar="fancy"] .zs-dropdown::-webkit-scrollbar-thumb,
+.wpck-content-transfer .zs-root[data-zs-scrollbar="fancy"] .zs-dropdown::-webkit-scrollbar-thumb {
+        background-image: none;
+        background-color: var(--zidan-border, #313244);
+}
+
+.wpck-admin-shell .zs-root[data-zs-scrollbar="fancy"] .zs-dropdown::-webkit-scrollbar-thumb:hover,
+.wpck-content-transfer .zs-root[data-zs-scrollbar="fancy"] .zs-dropdown::-webkit-scrollbar-thumb:hover {
+        background-image: none;
+        background-color: var(--zidan-primary, #93b4e0);
+}
+
+/* --- Narrow screens ----------------------------------------------------- */
+
+@media screen and (max-width: 782px) {
+        .wpck-admin-shell .wpck-field .zidan-input--number,
+        .wpck-admin-shell .wpck-field .zidan-select {
+                max-width: 100%;
+        }
+
+        .wpck-content-transfer .zidan-file {
+                max-width: 100%;
+        }
+}

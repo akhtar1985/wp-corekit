@@ -1,0 +1,160 @@
+/*
+ * Sort Order screen — Tools > Sort Order.
+ *
+ * Adopts the same --wpck-* tokens as the main admin shell so the Sort Order
+ * screen reads as part of the same design system. The tokens are defined on
+ * .wpck-sort-order (the screen root) with the same dark palette as the shell;
+ * if the screen ever renders inside the shell, it inherits them automatically.
+ */
+
+.wpck-sort-order {
+	/* Same dark palette as .wpck-admin-shell. */
+	--wpck-surface: #1e1e2e;
+	--wpck-surface-2: #181825;
+	--wpck-alt: #181825;
+	--wpck-alt-2: #11111b;
+	--wpck-border: #313244;
+	--wpck-border-strong: #45475a;
+	--wpck-text: #cdd6f4;
+	--wpck-text-bright: #ffffff;
+	--wpck-muted: #a6adc8;
+	--wpck-accent: #93b4e0;
+	--wpck-ok: #a3d9b1;
+	--wpck-warn: #e8a0a8;
+	--wpck-radius: 12px;
+	--wpck-radius-sm: 8px;
+	--wpck-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+
+	color-scheme: dark;
+	color: var(--wpck-text);
+	max-width: 980px;
+}
+
+.wpck-order-intro {
+	max-width: 760px;
+	color: var(--wpck-muted);
+}
+
+.wpck-order-section {
+	background: var(--wpck-surface);
+	border: 1px solid var(--wpck-border);
+	border-radius: var(--wpck-radius-sm);
+	box-shadow: var(--wpck-shadow-sm);
+	margin: 20px 0;
+	padding: 16px 18px 18px;
+}
+
+.wpck-order-section h2 {
+	margin: 0 0 6px;
+	padding: 0;
+	color: var(--wpck-text-bright);
+}
+
+.wpck-order-list {
+	list-style: none;
+	margin: 10px 0 0;
+	padding: 0;
+	border: 1px solid var(--wpck-border);
+	border-radius: var(--wpck-radius-sm);
+	overflow: hidden;
+}
+
+.wpck-order-item {
+	align-items: center;
+	background: var(--wpck-surface);
+	border-bottom: 1px solid var(--wpck-border);
+	color: var(--wpck-text);
+	display: flex;
+	gap: 10px;
+	min-height: 44px;
+	padding: 6px 10px;
+}
+
+.wpck-order-item:last-child {
+	border-bottom: 0;
+}
+
+.wpck-order-item.is-dragging {
+	opacity: 0.55;
+}
+
+.wpck-order-list.is-saving {
+	opacity: 0.75;
+}
+
+.wpck-drag-handle {
+	align-items: center;
+	color: var(--wpck-muted);
+	cursor: grab;
+	display: inline-flex;
+	flex: 0 0 28px;
+	justify-content: center;
+	padding: 4px;
+}
+
+.wpck-drag-handle:active {
+	cursor: grabbing;
+}
+
+.wpck-drag-handle .dashicons {
+	font-size: 18px;
+	height: 18px;
+	width: 18px;
+}
+
+.wpck-order-title {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	color: var(--wpck-text-bright);
+}
+
+.wpck-order-meta {
+	color: var(--wpck-muted);
+	font-size: 12px;
+}
+
+.wpck-order-buttons {
+	display: inline-flex;
+	flex: 0 0 auto;
+	gap: 2px;
+}
+
+.wpck-order-buttons .button-link {
+	color: var(--wpck-muted);
+	line-height: 1;
+	padding: 4px;
+}
+
+.wpck-order-buttons .button-link:hover {
+	color: var(--wpck-accent);
+}
+
+.wpck-order-buttons .dashicons {
+	font-size: 16px;
+	height: 16px;
+	width: 16px;
+}
+
+.wpck-order-status {
+	color: var(--wpck-accent);
+	min-height: 20px;
+	margin: 0;
+}
+
+.wpck-order-status.is-error {
+	color: var(--wpck-warn);
+}
+
+@media (max-width: 782px) {
+	.wpck-order-section {
+		padding: 12px;
+	}
+	.wpck-order-item {
+		gap: 6px;
+		padding: 8px;
+	}
+	.wpck-order-buttons .button-link {
+		padding: 8px;
+	}
+}

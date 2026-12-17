@@ -1,0 +1,81 @@
+/*
+ * Publishing checklist — renders in the block/classic editor.
+ *
+ * Native, compact, no decorative shell. Uses wp-admin-native colors so it
+ * matches the editor chrome, but adopts the shared --wpck-* spacing/radii
+ * tokens where available so the checklist reads as part of the same design
+ * system. The tokens are defined on .wpck-admin-shell (the settings screen);
+ * here they fall back to literal values when the checklist renders outside
+ * the shell (the normal case in the editor).
+ */
+
+.wpck-editor-panel .wpck-checklist {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wpck-editor-panel .wpck-checklist li {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	margin: 0 0 6px;
+}
+
+.wpck-check {
+	flex: 0 0 1em;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.wpck-check.is-complete {
+	color: #008a20;
+}
+
+.wpck-check.is-incomplete {
+	color: #b32d2e;
+}
+
+.wpck-editor-panel .wpck-meta {
+	color: #646970;
+	margin: 0 0 8px;
+	font-size: 12px;
+}
+
+.wpck-editor-panel .wpck-summary {
+	margin: 0 0 8px;
+	font-weight: 600;
+}
+
+.wpck-editor-panel .wpck-acf-status {
+	margin-top: 12px;
+}
+
+.wpck-editor-panel .wpck-acf-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 4px 0;
+	font-size: 13px;
+}
+
+.wpck-editor-panel .wpck-acf-row .wpck-check {
+	font-size: 14px;
+}
+
+.wpck-editor-panel .wpck-duplicate-link {
+	display: inline-block;
+	margin-top: 8px;
+	text-decoration: none;
+}
+
+.wpck-editor-panel .wpck-duplicate-link:hover {
+	text-decoration: underline;
+}
+
+.wpck-editor-panel .wpck-word-count,
+.wpck-editor-panel .wpck-last-saved {
+	font-size: 12px;
+	color: #646970;
+	margin: 2px 0;
+}
