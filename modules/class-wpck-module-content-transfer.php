@@ -87,7 +87,7 @@ final class WPCK_Module_Content_Transfer {
                 }
 
                 if ( ! wp_style_is( 'wpck-admin', 'registered' ) ) {
-                        wp_register_style( 'wpck-admin', WPCK_URL . 'assets/css/admin.css', array( 'dashicons' ), WPCK_VERSION . '.5' );
+                        wp_register_style( 'wpck-admin', WPCK_URL . 'assets/css/admin.css', array( 'dashicons' ), WPCK_VERSION . '.6' );
                 }
 
                 wp_enqueue_style( 'wpck-admin' );
@@ -403,7 +403,7 @@ final class WPCK_Module_Content_Transfer {
                                                 );
                                                 ?>
                                         </p>
-                                        <p><button type="submit" class="wpck-btn"><?php esc_html_e( 'Delete the draft this import created', 'wp-corekit' ); ?></button> <a href="<?php echo esc_url( get_edit_post_link( (int) $last['post_id'] ) ); ?>"><?php esc_html_e( 'Edit it', 'wp-corekit' ); ?></a></p>
+                                        <p class="wpck-form-actions"><button type="submit" class="wpck-btn"><?php esc_html_e( 'Delete the draft this import created', 'wp-corekit' ); ?></button> <a href="<?php echo esc_url( get_edit_post_link( (int) $last['post_id'] ) ); ?>"><?php esc_html_e( 'Edit it', 'wp-corekit' ); ?></a></p>
                                 </form>
                         <?php endif; ?>
                 </div>
@@ -450,7 +450,7 @@ final class WPCK_Module_Content_Transfer {
                                 <?php wp_nonce_field( self::IMPORT_ACTION, '_wpnonce_wpck_content' ); ?>
                                 <input type="hidden" name="wpck_step" value="apply">
                                 <input type="hidden" name="wpck_token" value="<?php echo esc_attr( $pending['token'] ); ?>">
-                                <p><button type="submit" class="wpck-btn wpck-btn-primary"><?php esc_html_e( 'Create the draft', 'wp-corekit' ); ?></button> <button type="submit" name="wpck_step" value="cancel" class="wpck-btn"><?php esc_html_e( 'Cancel', 'wp-corekit' ); ?></button></p>
+                                <p class="wpck-form-actions"><button type="submit" class="wpck-btn wpck-btn-primary"><?php esc_html_e( 'Create the draft', 'wp-corekit' ); ?></button> <button type="submit" name="wpck_step" value="cancel" class="wpck-btn"><?php esc_html_e( 'Cancel', 'wp-corekit' ); ?></button></p>
                         </form>
                 </div>
                 <?php

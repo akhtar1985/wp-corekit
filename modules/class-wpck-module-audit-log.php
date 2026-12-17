@@ -119,7 +119,7 @@ final class WPCK_Module_Audit_Log {
 		}
 
 		if ( ! wp_style_is( 'wpck-admin', 'registered' ) ) {
-			wp_register_style( 'wpck-admin', WPCK_URL . 'assets/css/admin.css', array( 'dashicons' ), WPCK_VERSION . '.5' );
+			wp_register_style( 'wpck-admin', WPCK_URL . 'assets/css/admin.css', array( 'dashicons' ), WPCK_VERSION . '.6' );
 		}
 
 		wp_enqueue_style( 'wpck-admin' );

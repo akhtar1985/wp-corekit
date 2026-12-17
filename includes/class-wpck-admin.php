@@ -158,7 +158,7 @@ final class WPCK_Admin {
 
                 self::enqueue_zidan();
 
-                $asset_version = WPCK_VERSION . '.5';
+                $asset_version = WPCK_VERSION . '.6';
 
                 wp_enqueue_style(
                         'wpck-admin',

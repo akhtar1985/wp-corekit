@@ -2355,6 +2355,13 @@ body.wpck-admin-page .wpck-admin-shell .wp-header-end {
         margin: 14px 0 0;
 }
 
+.wpck-content-transfer .wpck-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+}
+
 .wpck-content-transfer .wpck-undo-form p:first-of-type {
         margin-top: 0;
 }

@@ -20,6 +20,7 @@ Rebuilt the Settings and Info & Guide screens in a light, wp-admin-native style.
 - Replaced the missing `dashicons-import` icon with `dashicons-migrate` on the Move content card and the Info & Guide tools list.
 - Restyled Tools > Move content and Tools > Activity log in the shared admin design: cards, plain fieldset labels, aligned form controls, 36px buttons, a capped import dropzone and a scrollable preview table. The activity log now loads the admin stylesheet, uses a card layout with a filter row, and scrolls its table inside the card on mobile instead of widening the page.
 - Moved both Tools screens to the shared `.wpck-btn`, `.wpck-tools-card`, `.wpck-table-scroll` and `.wpck-data-table` classes and removed the old WordPress `.button` classes from their buttons. The shared `.wpck-btn` rule is unchanged, so the Settings screen buttons keep their size.
+- Tested the Move content preview and undo cards with a real JSON file. Fixed the stacked action buttons in the preview card, which touched on mobile: the preview and undo card action rows now use `.wpck-form-actions` with an 8px gap. Raised the admin asset version to `3.7.0.6` so browsers load the new CSS.
 - Tested on WordPress 7.2 with PHP 8.2.29 in a signed-in browser: toggle, Discard, Save, reload persistence and restore were driven through the real screen, and the counts, save bar and Save button state updated correctly. Re-checked the three tabs and both Tools screens at 1440×900 and 390×844 with no horizontal overflow and no console errors.
 
 ## 3.6.6 (2026-12-17)
