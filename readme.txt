@@ -4,7 +4,7 @@ Tags: performance, comments, revisions, heartbeat, admin bar, xmlrpc, security, 
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.6.5
+Stable tag: 3.6.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,6 +81,11 @@ WP CoreKit does not collect, send or store any data outside your site.
 * Deleting the plugin removes those options, the drag-order term meta, the lockout transients and the activity-log table. Posts, terms, comments, media and users are never touched.
 
 == Changelog ==
+
+= 3.6.6 =
+* Fixed the menu export/import panel printing at the bottom of every wp-admin screen. It now prints once, on the menu management screen, and on the Dashboard only when the active theme registers no menu locations and WordPress refuses that screen.
+* Fixed the same panel also printing twice on the menu management screen (once in the page head, once in the footer); it now prints once, in the footer, below the menus table.
+* No settings keys were added or removed. The schema is still 75 keys over 39 modules.
 
 = 3.6.5 =
 * Plugin Info & Guide tab gained three catalogs: All features (every module grouped like the Settings tab, each with its live On/Off state and option count), Options & settings (every stored option with its type and the value saved right now), and a Developer card (name, email and GitHub). The catalogs are generated from the module registry, so they always match the Settings tab.
